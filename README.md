@@ -2,182 +2,100 @@
 
 ## Descrição
 
-O **CodeStar** é uma aplicação gamificada voltada ao aprendizado de lógica de programação por meio da criação e execução de ritmos musicais. Através de uma linguagem de domínio específico (DSL) simples e intuitiva, alunos e iniciantes em programação podem compor sequências rítmicas, aprender estruturas de controle (como loops de repetição) e visualizar/ouvir o resultado de seus códigos em tempo real.
+O **CodeStar** é uma plataforma educacional gamificada desenvolvida para o ensino de lógica de programação por meio da composição e execução de ritmos musicais. Através de uma Linguagem de Domínio Específico (DSL) declarativa e minimalista, estudantes interagem com conceitos fundamentais de computação (sequenciamento temporal, repetição/loops com `REPEAT`, restrições de código e otimização) enquanto recebem feedback visual e síntese sonora em tempo real via Web Audio API.
+
+A plataforma suporta dois papéis de usuário (**Aluno** e **Professor**), integrando autenticação segura, banco de dados relacional com Row Level Security (RLS), persistência de progresso, gestão de turmas com códigos únicos e um editor avançado de desafios rítmicos.
 
 * **Aplicação em Produção:** [https://codestar-chi.vercel.app](https://codestar-chi.vercel.app)
 
 ---
 
-## Tecnologias
+## Desafios Oficiais da Trilha
 
-* **Framework Web:** [Next.js](https://nextjs.org/) (App Router, React 19)
-* **Estilização:** [Tailwind CSS v4](https://tailwindcss.com/) e CSS customizado com design tokens
-* **Linguagem & Runtime:** TypeScript / JavaScript, Node.js e npm
-* **Processamento de Áudio:** Web Audio API nativa (síntese sonora em tempo real sem arquivos externos)
-* **Linguagem de Domínio Específico (DSL):** Lexer, Parser e Interpretador customizados em TypeScript
-* **Controle de Qualidade:** ESLint, TypeScript Type Checking e testes automatizados com TSX
-* **Controle de Versão:** Git e GitHub
+A trilha básica do CodeStar é composta por 3 desafios oficiais sequenciais:
 
----
-
-## Status do Projeto
-
-✅ **DSL & Interpretador Concluídos:** Analisador léxico (Lexer), analisador sintático (Parser) e interpretador semântico (Interpreter) totalmente implementados e testados.
-
-✅ **Motor de Áudio Concluído:** Síntese nativa de bateria acústica (Kick, Snare, Hi-hat) via Web Audio API com agendamento de alta precisão em `AudioContext.currentTime`.
-
-✅ **Validador de Desafios Concluído:** Sistema de metas rítmicas com verificação automática (`checkChallenge`) e suíte de testes.
-
-✅ **Interface MVP & Migração Next.js Concluídas:** Aplicação migrada para Next.js (App Router) com Tailwind CSS v4, layout split-screen responsivo com tema escuro, editor com numeração sincronizada, visualizador rítmico dinâmico e feedback acessível.
+1. **Duas batidas de bumbo (`kick-duas-batidas`) — Nível Básico (+10 XP):**
+   * *Objetivo:* Produzir exatamente 2 batidas de bumbo (`kick`) em tempos diferentes, utilizando `INSTRUMENT kick`, `PLAY` e `WAIT`.
+2. **Batida em laço (`laco-kick-snare`) — Nível Intermediário (+20 XP):**
+   * *Objetivo:* Reproduzir o padrão bumbo – pausa – caixa – pausa duas vezes (8 passos rítmicos), com obrigatoriedade do comando `REPEAT` e no máximo 10 linhas de código.
+3. **Groove completo (`groove-completo`) — Nível Avançado (+30 XP):**
+   * *Objetivo:* Compor um compasso com três instrumentos (`kick`, `hihat`, `snare`) repetido 3 vezes (18 passos rítmicos) utilizando `REPEAT` e no máximo 14 linhas de código.
 
 ---
 
-## Estrutura e Atualizações da DSL
+## Papéis de Usuário e Rotas
 
-A linguagem do CodeStar permite descrever ritmos musicais linha a linha. 
+A plataforma utiliza o middleware do Next.js e a função pura `resolveRedirect` para controle de acesso:
 
-### 1. Comandos e Sintaxe
-
-| Comando | Sintaxe | Descrição |
+| Rota | Papel Permitido | Descrição |
 | :--- | :--- | :--- |
-| `INSTRUMENT` | `INSTRUMENT <nome>` | Define o instrumento ativo (`kick`, `snare` ou `hihat`). |
-| `PLAY` | `PLAY` | Toca uma batida do instrumento selecionado no tempo atual. |
-| `WAIT` | `WAIT` | Insere uma pausa de um tempo no ritmo. |
-| `REPEAT` | `REPEAT <quantidade>`<br>`  ...`<br>`END` | Repete o bloco de comandos contido entre `REPEAT` e `END` pela quantidade especificada. |
-
-### 2. Instrumentos Suportados
-
-* `kick` (Bumbo)
-* `snare` (Caixa)
-* `hihat` (Chimbau)
-
-### 3. Regras e Validações da Linguagem
-
-* **Caixa Alta Obrigatória:** Todos os comandos devem ser escritos em maiúsculas (`PLAY`, `INSTRUMENT`, `WAIT`, `REPEAT`, `END`). Se um comando for escrito em minúsculas (ex: `play`), o analisador indica o erro com uma sugestão educativa.
-* **Seleção Prévias de Instrumento:** O comando `PLAY` exige que um instrumento tenha sido selecionado previamente por `INSTRUMENT <nome>`.
-* **Blocos de Repetição Fechados:** O comando `REPEAT <n>` exige uma quantidade inteira positiva ($n > 0$) e deve ser obrigatoriamente finalizado com `END`.
-* **Feedback de Erros Detalhado:** Mensagens de erro contêm a linha e a coluna exatas para facilitar a correção pelo aluno.
+| `/login` | Público | Autenticação por e-mail e senha ou Google OAuth. |
+| `/auth/callback` | Público | Processamento do callback de autenticação do Supabase. |
+| `/onboarding` | Autenticado (sem perfil) | Escolha de papel (`student` ou `teacher`) e inclusão opcional de turma. |
+| `/dashboard` | Aluno & Professor | Página inicial pós-login: métricas de progresso, XP, ranking e turmas. |
+| `/trilha` | Aluno & Professor | Trilha rítmica com desafios oficiais e seção exclusiva da turma. |
+| `/desafio/[id]` | Aluno & Professor | Workspace com editor de código, visualizador rítmico e sintetizador. |
+| `/professor/turmas` | Exclusivo do Professor | Criação de turmas com geração de código único de 6 caracteres e cópia. |
+| `/professor/desafios` | Exclusivo do Professor | Listagem, status (Rascunho/Publicado), edição e exclusão de desafios. |
+| `/professor/desafios/novo` | Exclusivo do Professor | Editor interativo com grade de passos, player de áudio e teste de solução. |
+| `/professor/desafios/[id]` | Exclusivo do Professor | Edição de desafio existente com alerta ao alterar desafios já publicados. |
 
 ---
 
-## Arquitetura da Pipeline da DSL
+## Variáveis de Ambiente (`.env.local`)
 
-O código DSL em texto passa por três etapas principais até a geração de eventos rítmicos:
+Crie um arquivo `.env.local` na raiz do projeto com as credenciais do seu projeto Supabase:
 
+```env
+# URL base do projeto Supabase
+NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
+
+# Chave pública anônima (anon / public key)
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+
+# (Opcional) Chave de serviço para migrações administrativas (apenas backend)
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOi...
 ```
-[ Código DSL ] ➔ ( Lexer ) ➔ [ Tokens ] ➔ ( Parser ) ➔ [ AST ] ➔ ( Interpreter ) ➔ [ RhythmEvents ]
-```
 
-1. **Lexer (`src/dsl/lexer.ts`):** Transforma o código em tokens estruturados e valida regras formais de palavras-chave.
-2. **Parser (`src/dsl/parser.ts`):** Constrói a Árvore Sintática Abstrata (AST), garantindo a estrutura dos blocos.
-3. **Interpreter (`src/dsl/interpreter.ts`):** Executa a AST, valida regras semânticas em tempo de execução e gera uma lista ordenada de eventos rítmicos (`RhythmEvent[]`) para o player de áudio.
+> **Configuração no Supabase:**
+> 1. Execute o script contido em `supabase/schema.sql` no SQL Editor do painel do Supabase.
+> 2. Em **Authentication > Providers > Email**, certifique-se de que o provedor está ativo. Caso deseje login sem confirmação obrigatória por e-mail, desative "Confirm email".
+> 3. Em **Authentication > URL Configuration**, adicione a URL da Vercel e `http://localhost:3000` em *Site URL* e *Redirect URLs*.
 
 ---
 
-## Execução Local e Scripts
-
-### 1. Instalação das Dependências
+## Scripts Disponíveis
 
 ```bash
+# Instalação das dependências
 npm install
-```
 
-### 2. Servidor de Desenvolvimento (Next.js)
-
-```bash
+# Servidor de desenvolvimento
 npm run dev
-```
 
-Acesse [http://localhost:3000](http://localhost:3000) no seu navegador.
+# Execução de todos os testes unitários e de integração
+npm test
 
-### 3. Build de Produção e Execução
+# Execução dos testes com relatório de cobertura de código
+npm run test -- --coverage
 
-```bash
+# Verificação de formatação e linting
+npm run lint
+
+# Build de produção otimizado
 npm run build
+
+# Inicialização do build local de produção
 npm run start
 ```
 
-### 4. Verificação de Código e Qualidade (Lint & Tipos)
-
-```bash
-npm run lint
-npx tsc --noEmit
-```
-
-### 5. Execução dos Testes Automatizados
-
-O projeto utiliza **Jest** com o adaptador oficial `next/jest`, `@testing-library/react` e simulação de Web Audio API para validar a pipeline da DSL, lógica do desafio, máquina de estados do redutor e síntese sonoro-temporal.
-
-* **Executar todos os testes:**
-  ```bash
-  npm test
-  ```
-* **Executar testes em modo contínuo (watch):**
-  ```bash
-  npm run test:watch
-  ```
-* **Gerar relatório de cobertura de código:**
-  ```bash
-  npm run test:coverage
-  ```
-
-#### Cobertura de Código por Módulo
-
-| Módulo | Arquivo | % Stmts | % Branch | % Funcs | % Lines |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Desafio** | `src/challenge/challenge.ts` | **100%** | **100%** | **100%** | **100%** |
-| **DSL - Interpretador** | `src/dsl/interpreter.ts` | **100%** | **100%** | **100%** | **100%** |
-| **DSL - Analisador Léxico** | `src/dsl/lexer.ts` | **100%** | **100%** | **100%** | **100%** |
-| **DSL - Analisador Sintático** | `src/dsl/parser.ts` | **94.44%** | **78.18%** | **100%** | **94.18%** |
-| **Motor de Áudio** | `src/audio/engine.ts` | **97.33%** | **72.41%** | **92.85%** | **97.22%** |
-| **Estado da Aplicação** | `src/state/appReducer.ts` | **95.65%** | **94.44%** | **100%** | **95.45%** |
-| **Total Geral** | *(todos os arquivos)* | **94.45%** | **81.01%** | **93.22%** | **94.31%** |
-
-Para conferir o detalhamento completo dos 84 cenários de teste, bugs documentados e limitações técnicas, consulte o documento [Relatório de Testes Automatizados](docs/RELATORIO_TESTES.md).
-
-#### Casos de Teste Validados da DSL
-
-| Caso de Teste | Entrada DSL | Resultado Esperado | Status |
-| :--- | :--- | :--- | :---: |
-| **Ritmo Simples** | `INSTRUMENT kick`<br>`PLAY`<br>`WAIT`<br>`PLAY` | 3 eventos gerados (2 batidas de `kick`, 1 pausa) sem erros. | ✅ Passou |
-| **Repetição (`REPEAT`)** | `REPEAT 2`<br>`  INSTRUMENT snare`<br>`  PLAY`<br>`END` | 2 repetições ativadas com sucesso (2 eventos de `snare`). | ✅ Passou |
-| **Erro de Caixa Baixa** | `play` | Retorna erro na linha correspondente sugerindo o uso de `PLAY`. | ✅ Passou |
-| **PLAY sem Instrumento** | `PLAY` | Erro semântico: *"PLAY exige que um instrumento seja selecionado previamente"*. | ✅ Passou |
-| **REPEAT sem END** | `REPEAT 2`<br>`PLAY` | Erro sintático: *"Bloco REPEAT iniciado na linha X não foi encerrado com END"*. | ✅ Passou |
-
-#### Exemplo de Teste Manual em Código
-
-Para compilar um trecho de código DSL manualmente e inspecionar a saída:
-
-```typescript
-import { compileCode } from './src/dsl';
-
-const codigo = `
-REPEAT 2
-  INSTRUMENT kick
-  PLAY
-  WAIT
-  INSTRUMENT snare
-  PLAY
-END
-`;
-
-const resultado = compileCode(codigo);
-
-if (resultado.errors.length > 0) {
-  console.error('Erros encontrados:', resultado.errors);
-} else {
-  console.log('Eventos Rítmicos Gerados:', resultado.events);
-  console.log('Total de Passos:', resultado.totalSteps);
-}
-```
-
 ---
 
-## Próximas Etapas
+## Tecnologias Empregadas
 
-* [x] Definição e validação da gramática da DSL
-* [x] Desenvolvimento do Analisador Léxico, Analisador Sintático e Interpretador
-* [ ] Integração com o player e sintetizador da Web Audio API
-* [ ] Construção do componente visual de edição e sequenciador em React
-* [ ] Implementação das fases gamificadas e desafios do MVP
+* **Next.js 16 (App Router)** & **React 19**
+* **TypeScript** com checagem estrita
+* **Supabase** (PostgreSQL, Auth e Row Level Security)
+* **Web Audio API Nativa** (osciladores senoidais e filtros passa-faixa para síntese analógica sem assets externos)
+* **Jest & Testing Library** para testes automatizados com cobertura documentada
+* **CSS Customizado** com tokens de design e responsividade adaptada até telas de 360px

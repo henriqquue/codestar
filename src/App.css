@@ -3253,3 +3253,881 @@
     width: 100%;
   }
 }
+
+
+/* ==========================================================================
+   FASES 5 e 6: GERENCIADOR DE DESAFIOS E TURMAS (PROFESSOR)
+   ========================================================================== */
+
+.page-breadcrumb {
+  margin-bottom: 0.5rem;
+}
+
+.breadcrumb-link {
+  font-size: 0.85rem;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.breadcrumb-link:hover {
+  text-decoration: underline;
+}
+
+.dashboard-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 0.65rem 1.2rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dashboard-secondary-btn:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.dashboard-danger-btn {
+  background-color: #ef4444;
+  color: #fff;
+  border: none;
+  padding: 0.65rem 1.2rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.dashboard-danger-btn:hover {
+  background-color: #dc2626;
+}
+
+.dashboard-danger-btn:disabled, .dashboard-primary-btn:disabled, .dashboard-secondary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.header-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.1rem;
+}
+
+.form-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.form-label-inline {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.char-count {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.field-help-text {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.dashboard-input {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+
+.dashboard-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.dashboard-input.input-error {
+  border-color: #ef4444;
+}
+
+.field-error-text {
+  font-size: 0.8rem;
+  color: #f87171;
+  font-weight: 600;
+}
+
+.field-error-text.banner-error {
+  background-color: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.dashboard-select {
+  cursor: pointer;
+}
+
+.dashboard-textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.dashboard-code-area {
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  background-color: rgba(15, 23, 42, 0.85);
+}
+
+.form-feedback-message {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+}
+
+.form-feedback-message.msg-success {
+  background-color: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #34d399;
+}
+
+.form-feedback-message.msg-error {
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.form-feedback-message.msg-warning {
+  background-color: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+}
+
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.refresh-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  border-radius: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.refresh-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+}
+
+/* TURMAS */
+.create-class-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.create-class-submit-btn {
+  height: 44px;
+  white-space: nowrap;
+}
+
+.classes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.class-card-item {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 0.65rem;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.class-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.class-card-name {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.student-count-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.class-code-box {
+  background-color: rgba(0, 0, 0, 0.25);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.45rem;
+}
+
+.class-code-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.class-code-action-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.class-code-text {
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  color: #fbbf24;
+}
+
+.copy-code-btn {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.copy-code-btn:hover {
+  background-color: rgba(59, 130, 246, 0.2);
+  border-color: var(--accent);
+}
+
+.copy-code-btn.is-copied {
+  background-color: #10b981;
+  color: #fff;
+  border-color: #10b981;
+}
+
+.class-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 0.6rem;
+}
+
+.view-class-challenges-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.view-class-challenges-link:hover {
+  text-decoration: underline;
+}
+
+/* TABELA DE DESAFIOS */
+.challenges-table-wrapper {
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+}
+
+.challenges-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.challenges-table th {
+  background-color: rgba(255, 255, 255, 0.03);
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.challenges-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  vertical-align: middle;
+}
+
+.challenge-col-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.challenge-sub-info {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.class-tag {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background-color: rgba(255, 255, 255, 0.05);
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.35rem;
+  white-space: nowrap;
+}
+
+.pattern-inline-code {
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 0.82rem;
+  padding: 0.2rem 0.45rem;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 0.3rem;
+  color: #60a5fa;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-published {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-draft {
+  background-color: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.actions-button-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.action-btn-small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border-color);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-btn-small:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.publish-btn {
+  background-color: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #34d399;
+}
+
+.publish-btn:hover {
+  background-color: rgba(16, 185, 129, 0.3);
+}
+
+.unpublish-btn {
+  background-color: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+}
+
+.unpublish-btn:hover {
+  background-color: rgba(245, 158, 11, 0.3);
+}
+
+.delete-btn {
+  background-color: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+
+.delete-btn:hover {
+  background-color: rgba(239, 68, 68, 0.25);
+}
+
+/* MODAL DE CONFIRMAÇÃO */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 1rem;
+}
+
+.modal-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 0.85rem;
+  padding: 1.5rem;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.modal-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.modal-desc {
+  margin: 0 0 1.5rem 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.modal-actions-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* EDITOR DE DESAFIO */
+.editor-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.editor-sub-tag {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.play-pattern-btn {
+  font-size: 0.85rem;
+}
+
+.play-pattern-btn.is-playing {
+  background-color: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+  animation: pulse 1s infinite;
+}
+
+.pattern-label-preview-box {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.9rem;
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-color);
+  border-radius: 0.45rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.preview-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.preview-code {
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #60a5fa;
+  letter-spacing: 0.08em;
+}
+
+.preview-steps-count {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* GRADE DE PASSOS NO EDITOR */
+.steps-grid-editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.step-editor-slot {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  border-radius: 0.55rem;
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: all 0.15s ease-out;
+}
+
+.step-editor-slot.is-active-step {
+  border-color: #60a5fa;
+  box-shadow: 0 0 12px rgba(96, 165, 250, 0.5);
+  transform: scale(1.03);
+}
+
+.step-editor-slot.instrument-kick {
+  border-left: 3px solid #3b82f6;
+}
+
+.step-editor-slot.instrument-snare {
+  border-left: 3px solid #f59e0b;
+}
+
+.step-editor-slot.instrument-hihat {
+  border-left: 3px solid #10b981;
+}
+
+.step-editor-slot.step-pause {
+  border-left: 3px solid #64748b;
+  opacity: 0.85;
+}
+
+.step-slot-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.step-number {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.step-remove-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+  border-radius: 0.2rem;
+}
+
+.step-remove-btn:hover:not(:disabled) {
+  color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.15);
+}
+
+.step-remove-btn:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+.step-select {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color);
+  border-radius: 0.35rem;
+  padding: 0.35rem;
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.step-reorder-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.reorder-btn {
+  flex: 1;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  border-radius: 0.25rem;
+  padding: 0.2rem 0;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.reorder-btn:hover:not(:disabled) {
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.reorder-btn:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+.step-grid-actions-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 1.5rem;
+}
+
+/* RESTRIÇÕES OPCIONAIS */
+.optional-restrictions-box {
+  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color);
+  border-radius: 0.55rem;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.restrictions-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.restrictions-row {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.checkbox-label code {
+  color: var(--accent);
+}
+
+.max-lines-group {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0;
+}
+
+.input-inline-num {
+  width: 100px;
+  padding: 0.45rem 0.6rem;
+}
+
+/* TESTE DE SOLUÇÃO */
+.test-result-box {
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+  line-height: 1.4;
+}
+
+.test-result-box.test-passed {
+  background-color: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #34d399;
+}
+
+.test-result-box.test-failed {
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.editor-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+  flex-wrap: wrap;
+}
+
+.btn-publish {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+}
+
+/* SEÇÃO DA TURMA NA TRILHA */
+.trail-section-subtitle {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 1.5rem 0 1rem 0;
+}
+
+.class-challenges-section {
+  border-top: 1px solid var(--border-color);
+  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.class-section-header {
+  margin-bottom: 1rem;
+}
+
+.class-section-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background-color: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.35rem;
+  display: inline-block;
+  margin-bottom: 0.25rem;
+}
+
+.class-section-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.no-class-invite-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.8));
+  border: 1px dashed rgba(59, 130, 246, 0.3);
+  border-radius: 0.75rem;
+  padding: 1.1rem 1.4rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+
+.invite-icon {
+  font-size: 1.8rem;
+}
+
+.invite-text-group {
+  flex: 1;
+}
+
+.invite-title {
+  margin: 0 0 0.25rem 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.invite-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.invite-action-btn {
+  background-color: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #60a5fa;
+  padding: 0.55rem 1rem;
+  border-radius: 0.45rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.invite-action-btn:hover {
+  background-color: var(--accent);
+  color: #fff;
+}
+
+/* RESPONSIVIDADE 360px */
+@media (max-width: 360px) {
+  .create-class-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .create-class-submit-btn {
+    width: 100%;
+  }
+
+  .steps-grid-editor {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .editor-footer-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .editor-footer-actions button, .editor-footer-actions a {
+    width: 100%;
+  }
+}

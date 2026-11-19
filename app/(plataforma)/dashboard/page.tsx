@@ -8,6 +8,8 @@ import { OFFICIAL_CHALLENGES } from '@/src/challenge/catalog';
 import { computeTrailState } from '@/src/progress/types';
 import { computeXp, levelFromXp, buildRanking, RankingRow } from '@/src/lib/dashboard/stats';
 import { createClient } from '@/src/lib/supabase/client';
+import { fetchPublishedClassChallenges } from '@/src/lib/challengesService';
+import { Challenge } from '@/src/challenge/challenge';
 
 export default function DashboardPage() {
   const { user, profile, loading: authLoading } = useAuth();
@@ -22,6 +24,7 @@ export default function DashboardPage() {
   const [userClasses, setUserClasses] = useState<Array<{ id: string; name: string }>>([]);
   const [classesLoading, setClassesLoading] = useState(true);
   const [completionDates, setCompletionDates] = useState<Record<string, string>>({});
+  const [classChallenges, setClassChallenges] = useState<Challenge[]>([]);
 
   // Estados do professor
   const [teacherStats, setTeacherStats] = useState<{ challengesCount: number; classesCount: number; loading: boolean }>({
@@ -75,6 +78,15 @@ export default function DashboardPage() {
             }
           }
           setCompletionDates(datesMap);
+        }
+        // 3. Busca desafios das turmas para somar ao progresso e XP
+        try {
+          const customChallenges = await fetchPublishedClassChallenges(supabase);
+          if (mounted) {
+            setClassChallenges(customChallenges);
+          }
+        } catch {
+          // ignora
         }
       } catch {
         // Ignora silenciosamente erros em mock/offline
@@ -294,11 +306,15 @@ export default function DashboardPage() {
 
   // --- DASHBOARD DO ALUNO ---
   const studentName = profile?.name || 'Ritmista';
-  const totalChallenges = OFFICIAL_CHALLENGES.length;
+  const allActiveChallenges = useMemo(() => {
+    return [...OFFICIAL_CHALLENGES, ...classChallenges];
+  }, [classChallenges]);
+
+  const totalChallenges = allActiveChallenges.length;
   const completedCount = completed.length;
   const progressPercent = totalChallenges > 0 ? Math.round((completedCount / totalChallenges) * 100) : 0;
 
-  const totalXp = computeXp(OFFICIAL_CHALLENGES, completed);
+  const totalXp = computeXp(allActiveChallenges, completed);
   const userLevel = levelFromXp(totalXp);
 
   const totalAttempts = Object.values(attempts).reduce((acc, val) => acc + val, 0);
@@ -312,13 +328,13 @@ export default function DashboardPage() {
   }
 
   // Estado da trilha e próximo desafio
-  const trailState = computeTrailState(OFFICIAL_CHALLENGES, completed);
-  const nextChallenge = OFFICIAL_CHALLENGES.find((c) => trailState[c.id] === 'current');
+  const trailState = computeTrailState(allActiveChallenges, completed);
+  const nextChallenge = allActiveChallenges.find((c) => trailState[c.id] === 'current');
   const allCompleted = completedCount === totalChallenges && totalChallenges > 0;
 
   // Desafios concluídos e a concluir
-  const completedChallenges = OFFICIAL_CHALLENGES.filter((c) => trailState[c.id] === 'completed');
-  const pendingChallenges = OFFICIAL_CHALLENGES.filter((c) => trailState[c.id] !== 'completed');
+  const completedChallenges = allActiveChallenges.filter((c) => trailState[c.id] === 'completed');
+  const pendingChallenges = allActiveChallenges.filter((c) => trailState[c.id] !== 'completed');
 
   // Ranking
   const rankingData = buildRanking(studentName, totalXp);
