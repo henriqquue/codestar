@@ -29,7 +29,7 @@ export default function TrilhaPage() {
         const { data: memberData } = await supabase
           .from('class_members')
           .select('id')
-          .eq('user_id', user.id)
+          .eq('student_id', user.id)
           .limit(1);
 
         const enrolled = Boolean(memberData && memberData.length > 0);

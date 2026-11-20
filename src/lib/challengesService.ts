@@ -14,18 +14,39 @@ export async function fetchPublishedClassChallenges(
   const supabase = supabaseClient || createClient();
 
   try {
+    let rows: CustomChallengeRow[] = [];
+
     const { data, error } = await supabase
       .from('custom_challenges')
       .select('*')
       .eq('published', true)
       .order('created_at', { ascending: true });
 
-    if (error || !data) {
-      return [];
+    if (!error && data) {
+      rows = data as CustomChallengeRow[];
+    }
+
+    // Carrega desafios demo se existirem localmente
+    if (typeof window !== 'undefined') {
+      try {
+        const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+        if (demoChStr) {
+          const demoChList: CustomChallengeRow[] = JSON.parse(demoChStr);
+          const published = demoChList.filter((c) => c.published);
+          const existingIds = new Set(rows.map((r) => r.id));
+          for (const pub of published) {
+            if (!existingIds.has(pub.id)) {
+              rows.push(pub);
+            }
+          }
+        }
+      } catch {
+        // ignora
+      }
     }
 
     const startOrder = OFFICIAL_CHALLENGES.length + 1;
-    return (data as CustomChallengeRow[]).map((row, idx) =>
+    return rows.map((row, idx) =>
       customChallengeRowToChallenge(row, startOrder + idx)
     );
   } catch {
@@ -59,7 +80,22 @@ export async function getChallengeByIdAsync(
         return customChallengeRowToChallenge(data as CustomChallengeRow, OFFICIAL_CHALLENGES.length + 1);
       }
     } catch {
-      return undefined;
+      // continua para o fallback
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+        if (demoChStr) {
+          const demoChList: CustomChallengeRow[] = JSON.parse(demoChStr);
+          const found = demoChList.find((c) => c.id === rawUuid);
+          if (found) {
+            return customChallengeRowToChallenge(found, OFFICIAL_CHALLENGES.length + 1);
+          }
+        }
+      } catch {
+        // ignora
+      }
     }
   }
 

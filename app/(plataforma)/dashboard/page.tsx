@@ -36,6 +36,22 @@ export default function DashboardPage() {
   const isTeacher = profile?.role === 'teacher';
   const isLoading = authLoading || progressLoading;
 
+  // useMemo deve ficar aqui, antes de qualquer early return (Regras de Hooks)
+  const allActiveChallenges = useMemo(() => {
+    return [...OFFICIAL_CHALLENGES, ...classChallenges];
+  }, [classChallenges]);
+
+  // Detecta código de turma via parâmetro da URL (ex: /dashboard?turma=ABCDEF)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('turma') || params.get('codigo');
+      if (code) {
+        setClassCode(code.trim().toUpperCase());
+      }
+    }
+  }, []);
+
   // Busca turmas do aluno e datas de conclusão no Supabase
   useEffect(() => {
     let mounted = true;
@@ -50,7 +66,7 @@ export default function DashboardPage() {
         const { data: memberData } = await supabase
           .from('class_members')
           .select('class_id, classes(id, name)')
-          .eq('user_id', user!.id);
+          .eq('student_id', user!.id);
 
         if (mounted && memberData) {
           const parsedClasses: Array<{ id: string; name: string }> = [];
@@ -60,7 +76,33 @@ export default function DashboardPage() {
               parsedClasses.push({ id: c.id, name: c.name });
             }
           }
+          // Mescla turmas demo salvas localmente
+          if (typeof window !== 'undefined') {
+            try {
+              const localStudentStr = localStorage.getItem('codestar_demo_student_classes');
+              if (localStudentStr) {
+                const localParsed: Array<{ id: string; name: string }> = JSON.parse(localStudentStr);
+                const ids = new Set(parsedClasses.map((c) => c.id));
+                for (const lp of localParsed) {
+                  if (!ids.has(lp.id)) parsedClasses.push(lp);
+                }
+              }
+            } catch {
+              // ignora
+            }
+          }
           setUserClasses(parsedClasses);
+        } else if (mounted) {
+          if (typeof window !== 'undefined') {
+            try {
+              const localStudentStr = localStorage.getItem('codestar_demo_student_classes');
+              if (localStudentStr) {
+                setUserClasses(JSON.parse(localStudentStr));
+              }
+            } catch {
+              // ignora
+            }
+          }
         }
 
         // 2. Busca datas de conclusão
@@ -133,6 +175,24 @@ export default function DashboardPage() {
           clCount = 0;
         }
 
+        // Soma turmas e desafios demo se existirem
+        if (typeof window !== 'undefined') {
+          try {
+            const demoClassesStr = localStorage.getItem('codestar_demo_classes');
+            if (demoClassesStr) {
+              const demoClasses = JSON.parse(demoClassesStr);
+              clCount += demoClasses.length;
+            }
+            const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+            if (demoChStr) {
+              const demoCh = JSON.parse(demoChStr);
+              chCount += demoCh.length;
+            }
+          } catch {
+            // ignora
+          }
+        }
+
         if (mounted) {
           setTeacherStats({ challengesCount: chCount, classesCount: clCount, loading: false });
         }
@@ -162,6 +222,34 @@ export default function DashboardPage() {
       });
 
       if (error) {
+        // Fallback para turmas demo locais
+        if (typeof window !== 'undefined') {
+          try {
+            const demoClassesStr = localStorage.getItem('codestar_demo_classes');
+            if (demoClassesStr) {
+              const demoClasses: Array<{ id: string; name: string; code: string }> = JSON.parse(demoClassesStr);
+              const found = demoClasses.find((c) => c.code.toUpperCase() === classCode.trim().toUpperCase());
+              if (found) {
+                const studentStr = localStorage.getItem('codestar_demo_student_classes');
+                const studentClasses: Array<{ id: string; name: string }> = studentStr ? JSON.parse(studentStr) : [];
+                if (!studentClasses.some((c) => c.id === found.id)) {
+                  studentClasses.push({ id: found.id, name: found.name });
+                  localStorage.setItem('codestar_demo_student_classes', JSON.stringify(studentClasses));
+                }
+                setUserClasses(studentClasses);
+                setClassStatus({
+                  type: 'success',
+                  message: `Você entrou na turma "${found.name}" com sucesso!`,
+                });
+                setClassCode('');
+                return;
+              }
+            }
+          } catch {
+            // ignora
+          }
+        }
+
         setClassStatus({
           type: 'error',
           message: error.message || 'Código de turma inválido ou erro de conexão.',
@@ -191,7 +279,7 @@ export default function DashboardPage() {
       const { data: memberData } = await supabase
         .from('class_members')
         .select('class_id, classes(id, name)')
-        .eq('user_id', user!.id);
+        .eq('student_id', user!.id);
 
       if (memberData) {
         const parsed: Array<{ id: string; name: string }> = [];
@@ -306,9 +394,6 @@ export default function DashboardPage() {
 
   // --- DASHBOARD DO ALUNO ---
   const studentName = profile?.name || 'Ritmista';
-  const allActiveChallenges = useMemo(() => {
-    return [...OFFICIAL_CHALLENGES, ...classChallenges];
-  }, [classChallenges]);
 
   const totalChallenges = allActiveChallenges.length;
   const completedCount = completed.length;

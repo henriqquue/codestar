@@ -1,6 +1,7 @@
 import {
   generateClassCode,
   isValidClassCode,
+  buildClassInviteLink,
   CLASS_CODE_CHARSET,
   validateChallengeSpec,
   buildSuccessCriteria,
@@ -38,6 +39,14 @@ describe('challengeManager - Funções Puras', () => {
       expect(isValidClassCode('ABCDE')).toBe(false); // tamanho 5
       expect(isValidClassCode('ABCDEFG')).toBe(false); // tamanho 7
       expect(isValidClassCode('')).toBe(false);
+    });
+
+    it('gera link de convite formatado corretamente para o dashboard do aluno', () => {
+      const link = buildClassInviteLink('https://codestar.app', 'ABC234');
+      expect(link).toBe('https://codestar.app/dashboard?turma=ABC234');
+
+      const linkTrailing = buildClassInviteLink('http://localhost:3000/', 'XYZ789');
+      expect(linkTrailing).toBe('http://localhost:3000/dashboard?turma=XYZ789');
     });
   });
 

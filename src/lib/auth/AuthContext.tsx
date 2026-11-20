@@ -5,12 +5,42 @@ import { User } from '@supabase/supabase-js';
 import { createClient } from '@/src/lib/supabase/client';
 import { UserProfile, UserRole } from '@/src/lib/auth/redirect';
 
-interface AuthContextValue {
+export interface AuthContextValue {
   user: User | null;
   profile: UserProfile | null;
   loading: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  loginAsDemo: (role: UserRole) => void;
+  isDemo: boolean;
+}
+
+export function createDemoUser(role: UserRole): { user: User; profile: UserProfile } {
+  const isTeacher = role === 'teacher';
+  const id = isTeacher ? 'demo-teacher-id' : 'demo-student-id';
+  const name = isTeacher ? 'Prof. Demo (CodeStar)' : 'Aluno Demo (CodeStar)';
+  const email = isTeacher ? 'professor.demo@codestar.dev' : 'aluno.demo@codestar.dev';
+
+  const user = {
+    id,
+    email,
+    aud: 'authenticated',
+    role: 'authenticated',
+    app_metadata: {},
+    user_metadata: { name },
+    created_at: new Date().toISOString(),
+  } as unknown as User;
+
+  const profile: UserProfile = {
+    id,
+    name,
+    avatar_url: null,
+    role,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  return { user, profile };
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -20,6 +50,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isDemo, setIsDemo] = useState(false);
 
   const fetchProfile = useCallback(
     async (userId: string) => {
@@ -53,14 +84,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [supabase]
   );
 
+  const loginAsDemo = useCallback((role: UserRole) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('codestar_demo_role', role);
+    }
+    const { user: dUser, profile: dProfile } = createDemoUser(role);
+    setUser(dUser);
+    setProfile(dProfile);
+    setIsDemo(true);
+    setLoading(false);
+  }, []);
+
   const refreshProfile = useCallback(async () => {
     if (!user) {
       setProfile(null);
       return;
     }
+    if (isDemo && profile) {
+      return;
+    }
     const p = await fetchProfile(user.id);
     setProfile(p);
-  }, [user, fetchProfile]);
+  }, [user, isDemo, profile, fetchProfile]);
 
   useEffect(() => {
     let mounted = true;
@@ -72,17 +117,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } = await supabase.auth.getUser();
 
         if (mounted) {
-          setUser(currentUser);
           if (currentUser) {
+            setUser(currentUser);
+            setIsDemo(false);
             const p = await fetchProfile(currentUser.id);
             if (mounted) setProfile(p);
           } else {
+            // Verifica se há sessão demo salva
+            if (typeof window !== 'undefined') {
+              const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
+              if (demoRole === 'student' || demoRole === 'teacher') {
+                const { user: dUser, profile: dProfile } = createDemoUser(demoRole);
+                setUser(dUser);
+                setProfile(dProfile);
+                setIsDemo(true);
+                setLoading(false);
+                return;
+              }
+            }
+            setUser(null);
             setProfile(null);
+            setIsDemo(false);
           }
           setLoading(false);
         }
       } catch {
         if (mounted) {
+          if (typeof window !== 'undefined') {
+            const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
+            if (demoRole === 'student' || demoRole === 'teacher') {
+              const { user: dUser, profile: dProfile } = createDemoUser(demoRole);
+              setUser(dUser);
+              setProfile(dProfile);
+              setIsDemo(true);
+              setLoading(false);
+              return;
+            }
+          }
           setLoading(false);
         }
       }
@@ -94,12 +165,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (_event, session) => {
       const authUser = session?.user ?? null;
-      setUser(authUser);
       if (authUser) {
+        setUser(authUser);
+        setIsDemo(false);
         const p = await fetchProfile(authUser.id);
         setProfile(p);
       } else {
+        if (typeof window !== 'undefined') {
+          const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
+          if (demoRole === 'student' || demoRole === 'teacher') {
+            const { user: dUser, profile: dProfile } = createDemoUser(demoRole);
+            setUser(dUser);
+            setProfile(dProfile);
+            setIsDemo(true);
+            setLoading(false);
+            return;
+          }
+        }
+        setUser(null);
         setProfile(null);
+        setIsDemo(false);
       }
       setLoading(false);
     });
@@ -111,9 +196,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [supabase, fetchProfile]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('codestar_demo_role');
+    }
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // ignora se falhar
+    }
     setUser(null);
     setProfile(null);
+    setIsDemo(false);
     window.location.href = '/login';
   }, [supabase]);
 
@@ -124,8 +217,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       loading,
       signOut,
       refreshProfile,
+      loginAsDemo,
+      isDemo,
     }),
-    [user, profile, loading, signOut, refreshProfile]
+    [user, profile, loading, signOut, refreshProfile, loginAsDemo, isDemo]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

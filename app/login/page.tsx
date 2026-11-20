@@ -171,6 +171,76 @@ export default function LoginPage() {
           </button>
         </form>
 
+        {/* Acesso Rápido / Modo Demonstração (Sem necessidade de login/senha) */}
+        <div className="auth-quick-access-section" style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+          <p style={{ fontSize: '0.82rem', color: '#94a3b8', textAlign: 'center', marginBottom: '12px' }}>
+            ⚡ <strong>Acesso Rápido / Demonstração</strong> (sem precisar logar)
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  localStorage.setItem('codestar_demo_role', 'student');
+                }
+                router.push('/dashboard');
+              }}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '10px 8px',
+                background: 'rgba(59, 130, 246, 0.15)',
+                border: '1px solid rgba(59, 130, 246, 0.4)',
+                borderRadius: '8px',
+                color: '#93c5fd',
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              title="Acessar imediatamente a visão do aluno"
+              data-testid="btn-demo-student"
+            >
+              <span style={{ fontSize: '1.2rem' }}>🎓</span>
+              <span>Sou Aluno</span>
+              <small style={{ fontSize: '0.7rem', color: '#bfdbfe', fontWeight: 'normal' }}>Trilha e desafios</small>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  localStorage.setItem('codestar_demo_role', 'teacher');
+                }
+                router.push('/dashboard');
+              }}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '10px 8px',
+                background: 'rgba(168, 85, 247, 0.15)',
+                border: '1px solid rgba(168, 85, 247, 0.4)',
+                borderRadius: '8px',
+                color: '#d8b4fe',
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              title="Acessar imediatamente a visão do professor"
+              data-testid="btn-demo-teacher"
+            >
+              <span style={{ fontSize: '1.2rem' }}>👨‍🏫</span>
+              <span>Sou Professor</span>
+              <small style={{ fontSize: '0.7rem', color: '#e9d5ff', fontWeight: 'normal' }}>Turmas e desafios</small>
+            </button>
+          </div>
+        </div>
+
         {/* Alternância Entrar / Criar Conta */}
         <div className="auth-switch-mode">
           {mode === 'signin' ? (

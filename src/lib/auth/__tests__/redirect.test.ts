@@ -1,4 +1,17 @@
 import { resolveRedirect, parseUserMetadata } from '../redirect';
+import { createDemoUser } from '../AuthContext';
+
+// Mocks do Supabase para teste de AuthContext
+jest.mock('../../supabase/client', () => ({
+  createClient: () => ({
+    auth: {
+      getUser: jest.fn().mockResolvedValue({ data: { user: null }, error: null }),
+      onAuthStateChange: jest.fn().mockReturnValue({ data: { subscription: { unsubscribe: jest.fn() } } }),
+      signOut: jest.fn().mockResolvedValue({ error: null }),
+    },
+    from: jest.fn(),
+  }),
+}));
 
 describe('resolveRedirect', () => {
   describe('Rota raiz ("/")', () => {
@@ -119,5 +132,21 @@ describe('parseUserMetadata', () => {
     const res = parseUserMetadata(user);
     expect(res.name).toBe('Usuário');
     expect(res.avatar_url).toBeNull();
+  });
+});
+
+describe('createDemoUser', () => {
+  it('cria usuário e perfil mockados para o papel de aluno', () => {
+    const { user, profile } = createDemoUser('student');
+    expect(user.id).toBe('demo-student-id');
+    expect(profile.role).toBe('student');
+    expect(profile.name).toContain('Aluno');
+  });
+
+  it('cria usuário e perfil mockados para o papel de professor', () => {
+    const { user, profile } = createDemoUser('teacher');
+    expect(user.id).toBe('demo-teacher-id');
+    expect(profile.role).toBe('teacher');
+    expect(profile.name).toContain('Prof');
   });
 });

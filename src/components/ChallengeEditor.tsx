@@ -85,8 +85,24 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
           .eq('teacher_id', user!.id)
           .order('name');
 
-        if (mounted && classesData) {
-          setClassesList(classesData);
+        let mergedClasses = classesData ? [...classesData] : [];
+        if (typeof window !== 'undefined') {
+          try {
+            const demoClassesStr = localStorage.getItem('codestar_demo_classes');
+            if (demoClassesStr) {
+              const demoClasses: Array<{ id: string; name: string }> = JSON.parse(demoClassesStr);
+              const ids = new Set(mergedClasses.map((c) => c.id));
+              for (const dc of demoClasses) {
+                if (!ids.has(dc.id)) mergedClasses.push({ id: dc.id, name: dc.name });
+              }
+            }
+          } catch {
+            // ignora
+          }
+        }
+
+        if (mounted) {
+          setClassesList(mergedClasses);
         }
 
         // Se for edição, busca desafio
@@ -111,6 +127,30 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
             if (ch.reference_solution) setReferenceSolution(ch.reference_solution);
             if (ch.published) setIsPublishedOriginally(true);
             setIsCriteriaCustom(true);
+          } else if (mounted && typeof window !== 'undefined') {
+            try {
+              const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+              if (demoChStr) {
+                const demoChList = JSON.parse(demoChStr);
+                const found = demoChList.find((c: any) => c.id === challengeId);
+                if (found) {
+                  setTitle(found.title || '');
+                  setClassId(found.class_id || '');
+                  setObjective(found.objective || '');
+                  setInstructions(found.instructions || '');
+                  if (found.spec?.steps) setSteps(found.spec.steps);
+                  if (found.spec?.requireRepeat !== undefined) setRequireRepeat(found.spec.requireRepeat);
+                  if (found.spec?.maxLines !== undefined && found.spec?.maxLines !== null) {
+                    setMaxLines(String(found.spec.maxLines));
+                  }
+                  if (found.reference_solution) setReferenceSolution(found.reference_solution);
+                  if (found.published) setIsPublishedOriginally(true);
+                  setIsCriteriaCustom(true);
+                }
+              }
+            } catch {
+              // ignora
+            }
           }
         }
       } catch (err) {
@@ -372,6 +412,36 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
       }
 
       if (saveError) {
+        if (typeof window !== 'undefined') {
+          try {
+            const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+            const demoChList = demoChStr ? JSON.parse(demoChStr) : [];
+            const newId = challengeId || 'demo-ch-' + Date.now();
+            const record = {
+              ...challengeData,
+              id: newId,
+              created_at: new Date().toISOString(),
+            };
+            const idx = demoChList.findIndex((c: any) => c.id === newId);
+            if (idx >= 0) {
+              demoChList[idx] = record;
+            } else {
+              demoChList.unshift(record);
+            }
+            localStorage.setItem('codestar_demo_custom_challenges', JSON.stringify(demoChList));
+            setSaveFeedback({
+              type: 'success',
+              text: `Desafio ${publish ? 'publicado' : 'salvo como rascunho'} com sucesso!`,
+            });
+            setTimeout(() => {
+              router.push('/professor/desafios');
+            }, 1200);
+            return;
+          } catch {
+            // continua para o erro
+          }
+        }
+
         setSaveFeedback({
           type: 'error',
           text: `Erro ao salvar desafio: ${saveError.message}`,

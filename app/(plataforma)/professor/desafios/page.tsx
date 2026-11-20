@@ -38,21 +38,55 @@ export default function ProfessorDesafiosListPage() {
         .eq('teacher_id', user.id)
         .order('created_at', { ascending: false });
 
-      if (challengesError) {
+      let combinedList: CustomChallengeRow[] = challengesData ? [...challengesData] : [];
+
+      // Carrega desafios demo se existirem
+      if (typeof window !== 'undefined') {
+        try {
+          const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+          if (demoChStr) {
+            const demoChList: CustomChallengeRow[] = JSON.parse(demoChStr);
+            const existingIds = new Set(combinedList.map((c) => c.id));
+            for (const d of demoChList) {
+              if (!existingIds.has(d.id)) {
+                combinedList.push(d);
+              }
+            }
+          }
+        } catch {
+          // ignora
+        }
+      }
+
+      if (challengesError && combinedList.length === 0) {
         setErrorMessage('Não foi possível carregar os desafios. Verifique a conexão.');
         setLoading(false);
         return;
       }
 
-      if (!challengesData || challengesData.length === 0) {
+      if (combinedList.length === 0) {
         setChallenges([]);
         setLoading(false);
         return;
       }
 
       // 2. Busca nomes das turmas relacionadas
-      const classIds = Array.from(new Set(challengesData.map((c) => c.class_id).filter(Boolean)));
+      const classIds = Array.from(new Set(combinedList.map((c) => c.class_id).filter(Boolean)));
       let classMap: Record<string, string> = {};
+
+      if (typeof window !== 'undefined') {
+        try {
+          const demoClassesStr = localStorage.getItem('codestar_demo_classes');
+          if (demoClassesStr) {
+            const demoClasses = JSON.parse(demoClassesStr);
+            for (const dc of demoClasses) {
+              classMap[dc.id] = dc.name;
+            }
+          }
+        } catch {
+          // ignora
+        }
+      }
 
       if (classIds.length > 0) {
         try {
@@ -62,17 +96,16 @@ export default function ProfessorDesafiosListPage() {
             .in('id', classIds);
 
           if (classesData) {
-            classMap = classesData.reduce((acc, c) => {
-              acc[c.id] = c.name;
-              return acc;
-            }, {} as Record<string, string>);
+            for (const c of classesData) {
+              classMap[c.id] = c.name;
+            }
           }
         } catch {
           // ignora se falhar
         }
       }
 
-      const merged: ChallengeWithClass[] = challengesData.map((c) => ({
+      const merged: ChallengeWithClass[] = combinedList.map((c) => ({
         ...c,
         className: c.class_id ? classMap[c.class_id] || 'Turma associada' : 'Geral (sem turma)',
       }));
@@ -97,6 +130,22 @@ export default function ProfessorDesafiosListPage() {
     const newStatus = !ch.published;
 
     try {
+      if (typeof window !== 'undefined') {
+        try {
+          const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+          if (demoChStr) {
+            const list: CustomChallengeRow[] = JSON.parse(demoChStr);
+            const idx = list.findIndex((x) => x.id === ch.id);
+            if (idx >= 0) {
+              list[idx].published = newStatus;
+              localStorage.setItem('codestar_demo_custom_challenges', JSON.stringify(list));
+            }
+          }
+        } catch {
+          // ignora
+        }
+      }
+
       const { error } = await supabase
         .from('custom_challenges')
         .update({ published: newStatus })
@@ -129,6 +178,19 @@ export default function ProfessorDesafiosListPage() {
     setDeleting(true);
 
     try {
+      if (typeof window !== 'undefined') {
+        try {
+          const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+          if (demoChStr) {
+            const list: CustomChallengeRow[] = JSON.parse(demoChStr);
+            const filtered = list.filter((x) => x.id !== challengeToDelete.id);
+            localStorage.setItem('codestar_demo_custom_challenges', JSON.stringify(filtered));
+          }
+        } catch {
+          // ignora
+        }
+      }
+
       const { error } = await supabase
         .from('custom_challenges')
         .delete()

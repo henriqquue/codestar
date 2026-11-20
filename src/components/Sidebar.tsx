@@ -8,7 +8,7 @@ import { useAuth } from '@/src/lib/auth/AuthContext';
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const { profile, signOut } = useAuth();
+  const { profile, signOut, isDemo, loginAsDemo } = useAuth();
 
   // Fecha o menu móvel ao teclar ESC
   useEffect(() => {
@@ -193,6 +193,32 @@ export const Sidebar: React.FC = () => {
               </svg>
             </button>
           </div>
+
+          {isDemo && loginAsDemo && (
+            <div style={{ marginTop: '8px', padding: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', textAlign: 'center' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  const targetRole = profile?.role === 'teacher' ? 'student' : 'teacher';
+                  loginAsDemo(targetRole);
+                  window.location.href = '/dashboard';
+                }}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  color: '#93c5fd',
+                  fontSize: '0.72rem',
+                  padding: '4px 6px',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  width: '100%',
+                }}
+                title="Trocar papel de demonstração"
+              >
+                ⇄ Ir para visão do {profile?.role === 'teacher' ? 'Aluno' : 'Professor'}
+              </button>
+            </div>
+          )}
         </div>
       </aside>
     </>

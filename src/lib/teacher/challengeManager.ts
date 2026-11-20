@@ -34,6 +34,14 @@ export function isValidClassCode(code: string): boolean {
 }
 
 /**
+ * Constrói o link direto de convite para a turma a partir da origem e do código.
+ */
+export function buildClassInviteLink(origin: string, code: string): string {
+  const base = (origin || '').replace(/\/+$/, '');
+  return `${base}/dashboard?turma=${encodeURIComponent(code.trim().toUpperCase())}`;
+}
+
+/**
  * Converte um passo de Instrument | null para rótulo legível em português.
  */
 export function stepToLabel(step: Instrument | null): string {

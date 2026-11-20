@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/src/lib/auth/AuthContext';
 import { createClient } from '@/src/lib/supabase/client';
-import { generateClassCode } from '@/src/lib/teacher/challengeManager';
+import { generateClassCode, buildClassInviteLink } from '@/src/lib/teacher/challengeManager';
 
 export interface ClassItem {
   id: string;
@@ -22,6 +22,7 @@ export default function ProfessorTurmasPage() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
   // Formulário de Criação
   const [newClassName, setNewClassName] = useState('');
@@ -37,20 +38,41 @@ export default function ProfessorTurmasPage() {
     setErrorMessage(null);
 
     try {
-      // 1. Busca turmas criadas pelo professor
+      // 1. Busca turmas criadas pelo professor no Supabase
       const { data: classesData, error: classesError } = await supabase
         .from('classes')
         .select('id, name, code, created_at')
         .eq('teacher_id', user.id)
         .order('created_at', { ascending: false });
 
-      if (classesError) {
+      let list: ClassItem[] = classesData || [];
+
+      // Carrega também turmas locais salvas em modo demonstração
+      if (typeof window !== 'undefined') {
+        try {
+          const localStr = localStorage.getItem('codestar_demo_classes');
+          if (localStr) {
+            const localClasses: ClassItem[] = JSON.parse(localStr);
+            const existingIds = new Set(list.map((c) => c.id));
+            const existingCodes = new Set(list.map((c) => c.code));
+            for (const lc of localClasses) {
+              if (!existingIds.has(lc.id) && !existingCodes.has(lc.code)) {
+                list.push(lc);
+              }
+            }
+          }
+        } catch {
+          // ignora
+        }
+      }
+
+      if (classesError && list.length === 0) {
         setErrorMessage('Não foi possível carregar suas turmas. Verifique a conexão.');
         setLoading(false);
         return;
       }
 
-      if (!classesData || classesData.length === 0) {
+      if (list.length === 0) {
         setClasses([]);
         setLoading(false);
         return;
@@ -58,7 +80,7 @@ export default function ProfessorTurmasPage() {
 
       // 2. Tenta carregar contagem de alunos por turma se o RLS permitir
       try {
-        const classIds = classesData.map((c) => c.id);
+        const classIds = list.map((c) => c.id);
         const { data: membersData, error: membersError } = await supabase
           .from('class_members')
           .select('class_id')
@@ -70,17 +92,16 @@ export default function ProfessorTurmasPage() {
             counts[m.class_id] = (counts[m.class_id] || 0) + 1;
           }
 
-          const merged: ClassItem[] = classesData.map((c) => ({
+          const merged: ClassItem[] = list.map((c) => ({
             ...c,
             studentCount: counts[c.id] || 0,
           }));
           setClasses(merged);
         } else {
-          // Se o RLS não permitir consultar todos os membros ou der erro, exibe sem quebrar
-          setClasses(classesData);
+          setClasses(list);
         }
       } catch {
-        setClasses(classesData);
+        setClasses(list);
       }
     } catch {
       setErrorMessage('Erro inesperado ao consultar turmas.');
@@ -134,6 +155,30 @@ export default function ProfessorTurmasPage() {
 
     if (!created && attemptsLeft === 0) {
       setCreateError('Não foi possível gerar um código único após várias tentativas. Tente novamente.');
+    } else if (!created) {
+      // Fallback para modo demonstração / offline
+      const code = generateClassCode();
+      if (typeof window !== 'undefined') {
+        try {
+          const localStr = localStorage.getItem('codestar_demo_classes');
+          const existing: ClassItem[] = localStr ? JSON.parse(localStr) : [];
+          const newCls: ClassItem = {
+            id: 'demo-class-' + Date.now(),
+            name: newClassName.trim(),
+            code,
+            created_at: new Date().toISOString(),
+            studentCount: 0,
+          };
+          existing.unshift(newCls);
+          localStorage.setItem('codestar_demo_classes', JSON.stringify(existing));
+          setCreateSuccess(`Turma "${newClassName.trim()}" criada com sucesso! Código: ${code}`);
+          setNewClassName('');
+          setCreateError(null);
+          await loadClasses();
+        } catch {
+          setCreateError('Erro ao salvar turma localmente.');
+        }
+      }
     }
 
     setCreating(false);
@@ -147,6 +192,18 @@ export default function ProfessorTurmasPage() {
     } catch {
       // Fallback simples caso clipboard api falhe
       setCopiedCode(code);
+    }
+  };
+
+  const copyClassLink = async (code: string) => {
+    try {
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const link = buildClassInviteLink(origin, code);
+      await navigator.clipboard.writeText(link);
+      setCopiedLink(code);
+      setTimeout(() => setCopiedLink(null), 2500);
+    } catch {
+      setCopiedLink(code);
     }
   };
 
@@ -271,7 +328,7 @@ export default function ProfessorTurmasPage() {
 
                 <div className="class-code-box">
                   <span className="class-code-label">Código da Turma:</span>
-                  <div className="class-code-action-row">
+                  <div className="class-code-action-row" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <code className="class-code-text" data-testid={`code-${item.id}`}>
                       {item.code}
                     </code>
@@ -283,6 +340,19 @@ export default function ProfessorTurmasPage() {
                       aria-label={`Copiar código da turma ${item.name}`}
                     >
                       {copiedCode === item.code ? '✓ Copiado!' : 'Copiar'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => copyClassLink(item.code)}
+                      className={`copy-code-btn ${copiedLink === item.code ? 'is-copied' : ''}`}
+                      data-testid={`btn-copy-link-${item.id}`}
+                      style={{
+                        background: copiedLink === item.code ? '#10b981' : '#3b82f6',
+                        color: '#ffffff',
+                      }}
+                      aria-label={`Copiar link da turma ${item.name}`}
+                    >
+                      {copiedLink === item.code ? '✓ Link Copiado!' : '🔗 Copiar Link'}
                     </button>
                   </div>
                 </div>
