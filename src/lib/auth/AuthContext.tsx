@@ -17,7 +17,10 @@ export interface AuthContextValue {
 
 export function createDemoUser(role: UserRole): { user: User; profile: UserProfile } {
   const isTeacher = role === 'teacher';
-  const id = isTeacher ? 'demo-teacher-id' : 'demo-student-id';
+  // UUIDs válidos para não quebrar validações de tipo UUID no Postgres
+  const id = isTeacher
+    ? '00000000-0000-0000-0000-000000000002'
+    : '00000000-0000-0000-0000-000000000001';
   const name = isTeacher ? 'Prof. Demo (CodeStar)' : 'Aluno Demo (CodeStar)';
   const email = isTeacher ? 'professor.demo@codestar.dev' : 'aluno.demo@codestar.dev';
 
@@ -111,6 +114,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let mounted = true;
 
     async function initAuth() {
+      // Prioridade 1: se o usuário escolheu o modo demonstração/acesso rápido
+      if (typeof window !== 'undefined') {
+        const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
+        if (demoRole === 'student' || demoRole === 'teacher') {
+          const { user: dUser, profile: dProfile } = createDemoUser(demoRole);
+          if (mounted) {
+            setUser(dUser);
+            setProfile(dProfile);
+            setIsDemo(true);
+            setLoading(false);
+          }
+          return;
+        }
+      }
+
       try {
         const {
           data: { user: currentUser },
@@ -123,18 +141,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const p = await fetchProfile(currentUser.id);
             if (mounted) setProfile(p);
           } else {
-            // Verifica se há sessão demo salva
-            if (typeof window !== 'undefined') {
-              const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
-              if (demoRole === 'student' || demoRole === 'teacher') {
-                const { user: dUser, profile: dProfile } = createDemoUser(demoRole);
-                setUser(dUser);
-                setProfile(dProfile);
-                setIsDemo(true);
-                setLoading(false);
-                return;
-              }
-            }
             setUser(null);
             setProfile(null);
             setIsDemo(false);
@@ -143,17 +149,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       } catch {
         if (mounted) {
-          if (typeof window !== 'undefined') {
-            const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
-            if (demoRole === 'student' || demoRole === 'teacher') {
-              const { user: dUser, profile: dProfile } = createDemoUser(demoRole);
-              setUser(dUser);
-              setProfile(dProfile);
-              setIsDemo(true);
-              setLoading(false);
-              return;
-            }
-          }
+          setUser(null);
+          setProfile(null);
+          setIsDemo(false);
           setLoading(false);
         }
       }
@@ -164,6 +162,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      // Se estiver em modo demo explícito, não sobrepõe
+      if (typeof window !== 'undefined') {
+        const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
+        if (demoRole === 'student' || demoRole === 'teacher') {
+          return;
+        }
+      }
+
       const authUser = session?.user ?? null;
       if (authUser) {
         setUser(authUser);
@@ -171,17 +177,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const p = await fetchProfile(authUser.id);
         setProfile(p);
       } else {
-        if (typeof window !== 'undefined') {
-          const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
-          if (demoRole === 'student' || demoRole === 'teacher') {
-            const { user: dUser, profile: dProfile } = createDemoUser(demoRole);
-            setUser(dUser);
-            setProfile(dProfile);
-            setIsDemo(true);
-            setLoading(false);
-            return;
-          }
-        }
         setUser(null);
         setProfile(null);
         setIsDemo(false);

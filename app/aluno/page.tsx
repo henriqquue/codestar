@@ -1,17 +1,18 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 
 export default function AlunoDefaultPage() {
-  const router = useRouter();
-
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('codestar_demo_role', 'student');
-      router.replace('/dashboard');
+      try {
+        localStorage.setItem('codestar_demo_role', 'student');
+      } catch {
+        // ignora
+      }
+      window.location.href = '/dashboard';
     }
-  }, [router]);
+  }, []);
 
   return (
     <div
@@ -27,9 +28,12 @@ export default function AlunoDefaultPage() {
         gap: '12px',
       }}
     >
-      <div style={{ fontSize: '2rem' }}>🎓</div>
+      <div style={{ fontSize: '2.5rem' }}>🎓</div>
       <h1 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Entrando no CodeStar como Aluno...</h1>
       <p style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Redirecionando para a sua trilha e dashboard...</p>
+      <a href="/dashboard" style={{ color: '#60a5fa', fontSize: '0.85rem', marginTop: '8px' }}>
+        Clique aqui caso não redirecione em instantes
+      </a>
     </div>
   );
 }

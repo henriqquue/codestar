@@ -138,14 +138,14 @@ describe('parseUserMetadata', () => {
 describe('createDemoUser', () => {
   it('cria usuário e perfil mockados para o papel de aluno', () => {
     const { user, profile } = createDemoUser('student');
-    expect(user.id).toBe('demo-student-id');
+    expect(user.id).toBe('00000000-0000-0000-0000-000000000001');
     expect(profile.role).toBe('student');
     expect(profile.name).toContain('Aluno');
   });
 
   it('cria usuário e perfil mockados para o papel de professor', () => {
     const { user, profile } = createDemoUser('teacher');
-    expect(user.id).toBe('demo-teacher-id');
+    expect(user.id).toBe('00000000-0000-0000-0000-000000000002');
     expect(profile.role).toBe('teacher');
     expect(profile.name).toContain('Prof');
   });

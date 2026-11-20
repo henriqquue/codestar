@@ -15,6 +15,18 @@ export default function LoginPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  // Acesso direto sem login manual
+  const handleQuickAccess = (role: 'student' | 'teacher') => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('codestar_demo_role', role);
+      } catch {
+        // ignora
+      }
+      window.location.href = '/dashboard';
+    }
+  };
+
   // Login com Google
   const handleGoogleLogin = async () => {
     setIsLoading(true);
@@ -179,23 +191,18 @@ export default function LoginPage() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             <button
               type="button"
-              onClick={() => {
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem('codestar_demo_role', 'student');
-                }
-                router.push('/dashboard');
-              }}
+              onClick={() => handleQuickAccess('student')}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 gap: '4px',
-                padding: '10px 8px',
-                background: 'rgba(59, 130, 246, 0.15)',
-                border: '1px solid rgba(59, 130, 246, 0.4)',
+                padding: '12px 8px',
+                background: 'rgba(59, 130, 246, 0.2)',
+                border: '1px solid #3b82f6',
                 borderRadius: '8px',
                 color: '#93c5fd',
-                fontSize: '0.85rem',
+                fontSize: '0.88rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 transition: 'all 0.2s',
@@ -203,30 +210,25 @@ export default function LoginPage() {
               title="Acessar imediatamente a visão do aluno"
               data-testid="btn-demo-student"
             >
-              <span style={{ fontSize: '1.2rem' }}>🎓</span>
+              <span style={{ fontSize: '1.4rem' }}>🎓</span>
               <span>Sou Aluno</span>
-              <small style={{ fontSize: '0.7rem', color: '#bfdbfe', fontWeight: 'normal' }}>Trilha e desafios</small>
+              <small style={{ fontSize: '0.72rem', color: '#bfdbfe', fontWeight: 'normal' }}>Trilha e desafios</small>
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem('codestar_demo_role', 'teacher');
-                }
-                router.push('/dashboard');
-              }}
+              onClick={() => handleQuickAccess('teacher')}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 gap: '4px',
-                padding: '10px 8px',
-                background: 'rgba(168, 85, 247, 0.15)',
-                border: '1px solid rgba(168, 85, 247, 0.4)',
+                padding: '12px 8px',
+                background: 'rgba(168, 85, 247, 0.2)',
+                border: '1px solid #a855f7',
                 borderRadius: '8px',
                 color: '#d8b4fe',
-                fontSize: '0.85rem',
+                fontSize: '0.88rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 transition: 'all 0.2s',
@@ -234,9 +236,9 @@ export default function LoginPage() {
               title="Acessar imediatamente a visão do professor"
               data-testid="btn-demo-teacher"
             >
-              <span style={{ fontSize: '1.2rem' }}>👨‍🏫</span>
+              <span style={{ fontSize: '1.4rem' }}>👨‍🏫</span>
               <span>Sou Professor</span>
-              <small style={{ fontSize: '0.7rem', color: '#e9d5ff', fontWeight: 'normal' }}>Turmas e desafios</small>
+              <small style={{ fontSize: '0.72rem', color: '#e9d5ff', fontWeight: 'normal' }}>Turmas e desafios</small>
             </button>
           </div>
         </div>

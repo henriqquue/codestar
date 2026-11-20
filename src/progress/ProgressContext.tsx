@@ -29,17 +29,17 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
   children,
   repository: overrideRepo,
 }) => {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
   const supabase = useMemo(() => createClient(), []);
 
-  // Seleciona o repositório: prop override -> Supabase (se logado) -> LocalStorage
+  // Seleciona o repositório: prop override -> Supabase (se logado real) -> LocalStorage (se demo/deslogado)
   const activeRepo = useMemo<ProgressRepository>(() => {
     if (overrideRepo) return overrideRepo;
-    if (user?.id) {
+    if (user?.id && !isDemo && !user.id.startsWith('00000000-')) {
       return new SupabaseProgressRepository(supabase, user.id);
     }
     return defaultLocalRepo;
-  }, [overrideRepo, user?.id, supabase]);
+  }, [overrideRepo, user?.id, isDemo, supabase]);
 
   const [completed, setCompleted] = useState<string[]>([]);
   const [attempts, setAttempts] = useState<Record<string, number>>({});
