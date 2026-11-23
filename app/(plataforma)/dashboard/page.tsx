@@ -60,6 +60,34 @@ export default function DashboardPage() {
       return;
     }
 
+    if (user.id.startsWith('00000000-')) {
+      // Modo Demo Aluno: carrega dados locais instantaneamente sem esperar rede
+      if (typeof window !== 'undefined') {
+        try {
+          const localStudentStr = localStorage.getItem('codestar_demo_student_classes');
+          if (localStudentStr) {
+            setUserClasses(JSON.parse(localStudentStr));
+          }
+        } catch {
+          // ignora
+        }
+      }
+      let demoClassIds: string[] = [];
+      try {
+        const localStudentStr = localStorage.getItem('codestar_demo_student_classes');
+        if (localStudentStr) {
+          demoClassIds = (JSON.parse(localStudentStr) as Array<{ id: string }>).map((item) => item.id);
+        }
+      } catch {
+        // ignora dados locais inválidos
+      }
+      fetchPublishedClassChallenges(supabase, demoClassIds).then((list) => {
+        if (mounted) setClassChallenges(list);
+      });
+      setClassesLoading(false);
+      return;
+    }
+
     async function loadStudentData() {
       try {
         // 1. Busca turmas
@@ -143,10 +171,28 @@ export default function DashboardPage() {
     };
   }, [user?.id, isTeacher, supabase]);
 
-  // Busca métricas do professor (Fase 5 não existe ainda, trata tabelas vazias com segurança)
+  // Busca métricas do professor (trata tabelas vazias com segurança)
   useEffect(() => {
     let mounted = true;
     if (!user?.id || !isTeacher) return;
+
+    if (user.id.startsWith('00000000-')) {
+      // Modo Demo Professor: carrega contagens locais instantaneamente
+      let chCount = 0;
+      let clCount = 0;
+      if (typeof window !== 'undefined') {
+        try {
+          const demoClassesStr = localStorage.getItem('codestar_demo_classes');
+          if (demoClassesStr) clCount = JSON.parse(demoClassesStr).length;
+          const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+          if (demoChStr) chCount = JSON.parse(demoChStr).length;
+        } catch {
+          // ignora
+        }
+      }
+      setTeacherStats({ challengesCount: chCount, classesCount: clCount, loading: false });
+      return;
+    }
 
     async function loadTeacherStats() {
       try {
@@ -339,7 +385,7 @@ export default function DashboardPage() {
               )}
             </div>
             <div>
-              <h1 className="dashboard-title">Olá, Professor {teacherName}! 🎵</h1>
+              <h1 className="dashboard-title">Olá, Professor {teacherName}!</h1>
               <p className="dashboard-subtitle">
                 Acompanhe o ritmo dos seus desafios e a gestão de turmas.
               </p>
@@ -350,7 +396,6 @@ export default function DashboardPage() {
         {/* Cartões do Professor */}
         <div className="dashboard-cards-grid">
           <div className="dashboard-card stat-card" data-testid="teacher-card-challenges">
-            <div className="stat-icon">🎼</div>
             <div className="stat-content">
               <span className="stat-label">Desafios criados</span>
               <span className="stat-value">
@@ -360,7 +405,6 @@ export default function DashboardPage() {
           </div>
 
           <div className="dashboard-card stat-card" data-testid="teacher-card-classes">
-            <div className="stat-icon">👥</div>
             <div className="stat-content">
               <span className="stat-label">Turmas</span>
               <span className="stat-value">
@@ -407,7 +451,7 @@ export default function DashboardPage() {
   // Mensagem motivacional
   let motivationalMessage = 'Boas-vindas ao CodeStar! Vamos começar a programar seus primeiros ritmos?';
   if (completedCount === totalChallenges && totalChallenges > 0) {
-    motivationalMessage = 'Incrível! Você concluiu todos os desafios da trilha com maestria! 🎉';
+    motivationalMessage = 'Incrível! Você concluiu todos os desafios da trilha com maestria!';
   } else if (completedCount > 0) {
     motivationalMessage = 'Você está mandando muito bem! Continue no compasso certo!';
   }
@@ -444,7 +488,7 @@ export default function DashboardPage() {
             )}
           </div>
           <div>
-            <h1 className="dashboard-title">Olá, {studentName}! 🥁</h1>
+            <h1 className="dashboard-title">Olá, {studentName}!</h1>
             <p className="dashboard-subtitle">{motivationalMessage}</p>
           </div>
         </div>
@@ -506,7 +550,6 @@ export default function DashboardPage() {
         <div className="dashboard-card continue-card">
           {allCompleted ? (
             <div className="congrats-banner" data-testid="all-completed-banner">
-              <span className="congrats-icon">🏆</span>
               <div>
                 <h2 className="congrats-title">Parabéns! Todos os desafios foram concluídos!</h2>
                 <p className="congrats-desc">
@@ -563,7 +606,7 @@ export default function DashboardPage() {
 
                     {isLocked ? (
                       <span className="locked-pill" title="Bloqueado: conclua os anteriores">
-                        🔒 Bloqueado
+                        Bloqueado
                       </span>
                     ) : (
                       <Link
@@ -624,7 +667,6 @@ export default function DashboardPage() {
                 Ranking ilustrativo (dados fictícios)
               </span>
             </div>
-            <span className="ranking-icon" aria-hidden="true">🏆</span>
           </div>
 
           <div className="ranking-table-wrapper">
@@ -645,7 +687,7 @@ export default function DashboardPage() {
                     data-testid={row.isUser ? 'ranking-user-row' : undefined}
                   >
                     <td className="col-pos">
-                      {row.position === 1 ? '🥇 1' : row.position === 2 ? '🥈 2' : row.position === 3 ? '🥉 3' : row.position}
+                      {row.position === 1 ? '1' : row.position === 2 ? '2' : row.position === 3 ? '3' : row.position}
                     </td>
                     <td className="col-name">
                       {row.name} {row.isUser && <span className="user-indicator">(Você)</span>}
@@ -724,7 +766,7 @@ export default function DashboardPage() {
               <ul className="enrolled-list">
                 {userClasses.map((cl) => (
                   <li key={cl.id} className="enrolled-item">
-                    🏷️ {cl.name}
+                    {cl.name}
                   </li>
                 ))}
               </ul>
@@ -741,7 +783,6 @@ export default function DashboardPage() {
 
           {!canCreateMusic ? (
             <div className="create-music-locked" data-testid="create-music-locked">
-              <div className="lock-icon" aria-hidden="true">🔒</div>
               <strong className="lock-title">Modo Bloqueado</strong>
               <p className="lock-info">
                 Conclua pelo menos <strong>{REQUIRED_CHALLENGES_FOR_CREATION} desafios</strong> na trilha para desbloquear o estúdio de criação livre.
@@ -752,7 +793,6 @@ export default function DashboardPage() {
             </div>
           ) : (
             <div className="create-music-unlocked" data-testid="create-music-unlocked">
-              <div className="unlock-icon" aria-hidden="true">✨</div>
               <strong className="unlock-title">Estúdio Liberado!</strong>
               <p className="unlock-info">
                 Você provou sua técnica de programação rítmica!

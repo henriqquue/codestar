@@ -99,7 +99,7 @@ export default function OnboardingPage() {
     <div className="onboarding-page-container">
       <div className="onboarding-card">
         <div className="onboarding-header">
-          <div className="onboarding-badge">👋 Bem-vindo{userName ? `, ${userName}` : ''}!</div>
+          <div className="onboarding-badge">Bem-vindo{userName ? `, ${userName}` : ''}!</div>
           <h1 className="onboarding-title">Como você vai usar o CodeStar?</h1>
           <p className="onboarding-subtitle">
             Selecione seu papel na plataforma para personalizarmos sua experiência.
@@ -108,7 +108,6 @@ export default function OnboardingPage() {
 
         {errorMessage && (
           <div className="auth-alert error" role="alert">
-            <span className="alert-icon">⚠️</span>
             <span>{errorMessage}</span>
           </div>
         )}
@@ -121,7 +120,6 @@ export default function OnboardingPage() {
               onClick={() => setSelectedRole('student')}
               className={`role-card ${selectedRole === 'student' ? 'is-selected' : ''}`}
             >
-              <div className="role-card-icon">🎓</div>
               <h3 className="role-card-title">Sou Aluno</h3>
               <p className="role-card-desc">
                 Quero resolver desafios musicais, desbloquear conquistas na trilha e aprender lógica no meu ritmo.
@@ -136,7 +134,6 @@ export default function OnboardingPage() {
               onClick={() => setSelectedRole('teacher')}
               className={`role-card ${selectedRole === 'teacher' ? 'is-selected' : ''}`}
             >
-              <div className="role-card-icon">👨‍🏫</div>
               <h3 className="role-card-title">Sou Professor</h3>
               <p className="role-card-desc">
                 Quero criar turmas, acompanhar o desempenho dos alunos e gerenciar desafios rítmicos personalizados.

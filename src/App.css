@@ -1969,6 +1969,169 @@
   background: var(--accent-blue-hover);
 }
 
+/* Acompanhamento do progresso por turma */
+.class-progress-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.class-progress-summary .stat-card {
+  padding: 1.1rem 1.25rem;
+}
+
+.class-progress-summary .card-value {
+  display: block;
+  color: var(--text-main);
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+
+.class-progress-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.class-student-search {
+  max-width: 280px;
+}
+
+.class-student-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.class-student-item {
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.class-student-summary {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.5fr) repeat(3, minmax(100px, 1fr));
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.class-student-summary::-webkit-details-marker {
+  display: none;
+}
+
+.class-student-name {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.class-student-name small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+.class-student-metric {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.class-student-details {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.class-student-details h3 {
+  margin: 1rem 0 0.5rem;
+  color: var(--text-main);
+  font-size: 0.95rem;
+}
+
+.class-student-progressbar {
+  height: 0.55rem;
+  margin-top: 1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.class-student-progressbar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-blue);
+}
+
+.student-challenge-progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-challenge-progress-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.editor-step-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.editor-step-navigation a {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.55rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.editor-step-navigation a:hover {
+  border-color: var(--accent-blue);
+  color: var(--text-main);
+}
+
+@media (max-width: 700px) {
+  .class-progress-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .class-progress-toolbar,
+  .class-student-summary {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .class-student-search {
+    max-width: none;
+  }
+
+  .student-challenge-progress-list li {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+}
+
 /* --------------------------------------------------------------------------
    Responsividade (Até 360px de largura)
    -------------------------------------------------------------------------- */
@@ -2236,6 +2399,47 @@
 
 .auth-input:focus {
   border-color: var(--border-color-focus);
+}
+
+.password-input-container {
+  position: relative;
+  width: 100%;
+}
+
+.password-input {
+  padding-right: 3rem;
+}
+
+.password-visibility-btn {
+  position: absolute;
+  top: 50%;
+  right: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.password-visibility-btn:hover:not(:disabled) {
+  color: var(--text-main);
+}
+
+.password-visibility-btn:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.password-visibility-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .auth-submit-btn,
@@ -4053,6 +4257,17 @@
   font-size: 0.9rem;
   color: var(--text-muted);
   margin: 0;
+}
+
+.class-challenges-empty,
+.class-membership-status {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-muted);
+  font-size: 0.88rem;
 }
 
 .no-class-invite-box {

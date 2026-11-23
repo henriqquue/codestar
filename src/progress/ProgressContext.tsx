@@ -43,20 +43,27 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
 
   const [completed, setCompleted] = useState<string[]>([]);
   const [attempts, setAttempts] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [networkWarning, setNetworkWarning] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     async function load() {
       try {
-        const [comp, att] = await Promise.all([
+        const timeoutPromise = new Promise<{ completed: string[]; attempts: Record<string, number> }>((resolve) =>
+          setTimeout(() => resolve({ completed: [], attempts: {} }), 2500)
+        );
+
+        const dataPromise = Promise.all([
           activeRepo.getCompleted(),
           activeRepo.getAttempts(),
-        ]);
+        ]).then(([comp, att]) => ({ completed: comp, attempts: att }));
+
+        const result = await Promise.race([dataPromise, timeoutPromise]);
+
         if (mounted) {
-          setCompleted(comp);
-          setAttempts(att);
+          setCompleted(result.completed);
+          setAttempts(result.attempts);
           setLoading(false);
           setNetworkWarning(false);
         }
@@ -123,7 +130,7 @@ export const ProgressProvider: React.FC<ProgressProviderProps> = ({
     <ProgressContext.Provider value={value}>
       {networkWarning && (
         <div className="network-warning-bar" role="status">
-          <span>⚠️ Falha temporária de rede ao sincronizar progresso. Você pode continuar resolvendo os desafios offline.</span>
+          <span>Falha temporária de rede ao sincronizar progresso. Você pode continuar resolvendo os desafios offline.</span>
         </div>
       )}
       {children}

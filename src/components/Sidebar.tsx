@@ -174,7 +174,7 @@ export const Sidebar: React.FC = () => {
                   {profile?.name || 'Aluno'}
                 </span>
                 <span className="sidebar-user-role-badge">
-                  {profile?.role === 'teacher' ? '👨‍🏫 Professor' : '🎓 Aluno'}
+                  {profile?.role === 'teacher' ? 'Professor' : 'Aluno'}
                 </span>
               </div>
             </div>

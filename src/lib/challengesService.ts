@@ -9,18 +9,21 @@ import { customChallengeRowToChallenge, CustomChallengeRow } from './teacher/cha
  * associados a turmas onde o usuário atual é membro ou criador.
  */
 export async function fetchPublishedClassChallenges(
-  supabaseClient?: ReturnType<typeof createClient>
+  supabaseClient?: ReturnType<typeof createClient>,
+  demoClassIds?: string[]
 ): Promise<Challenge[]> {
   const supabase = supabaseClient || createClient();
 
   try {
     let rows: CustomChallengeRow[] = [];
 
-    const { data, error } = await supabase
-      .from('custom_challenges')
-      .select('*')
-      .eq('published', true)
-      .order('created_at', { ascending: true });
+    const { data, error } = demoClassIds === undefined
+      ? await supabase
+          .from('custom_challenges')
+          .select('*')
+          .eq('published', true)
+          .order('created_at', { ascending: true })
+      : { data: null, error: null };
 
     if (!error && data) {
       rows = data as CustomChallengeRow[];
@@ -32,7 +35,11 @@ export async function fetchPublishedClassChallenges(
         const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
         if (demoChStr) {
           const demoChList: CustomChallengeRow[] = JSON.parse(demoChStr);
-          const published = demoChList.filter((c) => c.published);
+          const published = demoChList.filter((challenge) =>
+            challenge.published &&
+            challenge.class_id !== null &&
+            (demoClassIds === undefined || demoClassIds.includes(challenge.class_id))
+          );
           const existingIds = new Set(rows.map((r) => r.id));
           for (const pub of published) {
             if (!existingIds.has(pub.id)) {

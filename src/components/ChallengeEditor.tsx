@@ -209,6 +209,24 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
     });
   };
 
+  const handleGenerateReferenceSolution = () => {
+    let selectedInstrument: Instrument | null = null;
+    const commands = steps.flatMap((step) => {
+      if (step === null) return ['WAIT'];
+      const nextCommands: string[] = [];
+      if (step !== selectedInstrument) {
+        nextCommands.push(`INSTRUMENT ${step}`);
+        selectedInstrument = step;
+      }
+      nextCommands.push('PLAY');
+      return nextCommands;
+    });
+    const solution = commands.join('\n');
+    setReferenceSolution(requireRepeat ? `REPEAT 1\n${solution}\nEND` : solution);
+    setTestResult(null);
+    setIsCriteriaCustom(false);
+  };
+
   // Reproduzir o padrão sonoro usando o AudioEngine
   const handlePlayPattern = () => {
     if (isPlayingAudio && audioEngineRef.current) {
@@ -495,10 +513,10 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
             </Link>
           </div>
           <h1 className="dashboard-title">
-            {challengeId ? 'Editar Desafio 🎼' : 'Criar Novo Desafio 🎼'}
+            {challengeId ? 'Editar desafio' : 'Criar desafio'}
           </h1>
           <p className="dashboard-subtitle">
-            Configure os objetivos, crie a sequência rítmica e defina os critérios de validação.
+            Siga as etapas abaixo. Você pode salvar um rascunho e completar o desafio depois.
           </p>
         </div>
       </header>
@@ -506,7 +524,7 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
       {/* Aviso de Edição de Desafio Já Publicado */}
       {challengeId && isPublishedOriginally && (
         <div className="form-feedback-message msg-warning" role="alert" data-testid="warning-published-edit">
-          ⚠ <strong>Atenção:</strong> Este desafio já está publicado. Alterações no padrão rítmico ou restrições afetarão as submissões dos seus alunos imediatamente.
+<strong>Atenção:</strong> Este desafio já está publicado. Alterações no padrão rítmico ou restrições afetarão as submissões dos seus alunos imediatamente.
         </div>
       )}
 
@@ -520,6 +538,12 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
         </div>
       )}
 
+      <nav className="editor-step-navigation" aria-label="Etapas de criação do desafio">
+        <a href="#challenge-details">1. Descrição</a>
+        <a href="#challenge-pattern">2. Padrão e regras</a>
+        <a href="#challenge-solution">3. Solução e publicação</a>
+      </nav>
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -527,8 +551,9 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
         className="editor-form-grid"
       >
         {/* BLOCO 1: Informações Gerais */}
-        <section className="dashboard-card section-card" aria-label="Informações Básicas">
-          <h2 className="section-card-title">1. Informações Básicas</h2>
+        <section id="challenge-details" className="dashboard-card section-card" aria-label="Informações Básicas">
+          <h2 className="section-card-title">1. Descrição do desafio</h2>
+          <p className="field-help-text">Dê um nome claro e explique ao aluno o que ele precisa criar.</p>
 
           <div className="form-group">
             <label htmlFor="challengeTitle" className="form-label">
@@ -606,7 +631,7 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
         </section>
 
         {/* BLOCO 2: Editor de Padrão Rítmico (Grade de Passos) */}
-        <section className="dashboard-card section-card" aria-label="Editor de Padrão Rítmico">
+        <section id="challenge-pattern" className="dashboard-card section-card" aria-label="Editor de Padrão Rítmico">
           <div className="section-header-row">
             <div>
               <h2 className="section-card-title">2. Padrão Rítmico Esperado</h2>
@@ -620,9 +645,12 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
               className={`dashboard-secondary-btn play-pattern-btn ${isPlayingAudio ? 'is-playing' : ''}`}
               data-testid="btn-play-pattern"
             >
-              {isPlayingAudio ? '⏹ Parar Áudio' : '▶ Ouvir Padrão'}
+              {isPlayingAudio ? 'Parar Áudio' : 'Ouvir Padrão'}
             </button>
           </div>
+          <p className="field-help-text">
+            Cada cartão representa um passo. Escolha um instrumento ou uma pausa; use os botões para acrescentar passos rapidamente.
+          </p>
 
           {errors.steps && <div className="field-error-text banner-error" role="alert">{errors.steps}</div>}
           {errors.stepsContent && <div className="field-error-text banner-error" role="alert">{errors.stepsContent}</div>}
@@ -714,7 +742,16 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
               className="dashboard-secondary-btn"
               data-testid="btn-add-step"
             >
-              + Adicionar Passo ({steps.length}/32)
+              + Bumbo ({steps.length}/32)
+            </button>
+            <button type="button" onClick={() => handleAddStep('snare')} disabled={steps.length >= 32} className="dashboard-secondary-btn">
+              + Caixa
+            </button>
+            <button type="button" onClick={() => handleAddStep('hihat')} disabled={steps.length >= 32} className="dashboard-secondary-btn">
+              + Chimbal
+            </button>
+            <button type="button" onClick={() => handleAddStep(null)} disabled={steps.length >= 32} className="dashboard-secondary-btn">
+              + Pausa
             </button>
           </div>
 
@@ -771,20 +808,25 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
         </section>
 
         {/* BLOCO 3: Solução de Referência e Teste */}
-        <section className="dashboard-card section-card" aria-label="Solução de Referência">
+        <section id="challenge-solution" className="dashboard-card section-card" aria-label="Solução de Referência">
           <div className="section-header-row">
-            <h2 className="section-card-title">3. Solução de Referência</h2>
-            <button
-              type="button"
-              onClick={handleTestSolution}
-              className="dashboard-secondary-btn"
-              data-testid="btn-test-solution"
-            >
-              ⚙ Testar Solução
-            </button>
+            <h2 className="section-card-title">3. Solução e validação</h2>
+            <div className="header-actions-group">
+              <button type="button" onClick={handleGenerateReferenceSolution} className="dashboard-secondary-btn">
+                Gerar exemplo de solução
+              </button>
+              <button
+                type="button"
+                onClick={handleTestSolution}
+                className="dashboard-secondary-btn"
+                data-testid="btn-test-solution"
+              >
+                Testar solução
+              </button>
+            </div>
           </div>
           <p className="field-help-text">
-            Obrigatória para <strong>PUBLICAR</strong> o desafio. Garante que o desafio é resolvível com a DSL do CodeStar.
+            Confira o exemplo gerado ou escreva sua própria solução. Teste antes de publicar; a validação confirma se o padrão e as regras podem ser cumpridos.
           </p>
 
           <div className="form-group">
@@ -836,7 +878,7 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
             className="dashboard-primary-btn btn-publish"
             data-testid="btn-save-publish"
           >
-            {saving ? 'Publicando...' : 'Publicar Desafio 🚀'}
+            {saving ? 'Publicando...' : 'Publicar desafio'}
           </button>
         </div>
       </form>

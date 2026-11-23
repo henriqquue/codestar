@@ -85,7 +85,6 @@ export default function ChallengePage({ params }: ChallengePageProps) {
     return (
       <div className="challenge-not-found-container">
         <div className="not-found-card">
-          <span className="not-found-icon">🔍</span>
           <h2>Desafio não encontrado</h2>
           <p>O desafio &quot;{challengeId}&quot; não existe na trilha de aprendizado.</p>
           <Link href="/trilha" className="not-found-back-link">
@@ -101,7 +100,6 @@ export default function ChallengePage({ params }: ChallengePageProps) {
     return (
       <div className="challenge-locked-container" role="alert">
         <div className="locked-card">
-          <span className="locked-icon">🔒</span>
           <h2>Desafio Bloqueado</h2>
           <p>Você precisa concluir os desafios anteriores na trilha antes de acessar este ritmo.</p>
           <Link href="/trilha" className="locked-back-link">
@@ -134,7 +132,7 @@ export default function ChallengePage({ params }: ChallengePageProps) {
             {currentState === 'completed' ? (
               <span className="badge-done">✓ Concluído</span>
             ) : (
-              <span className="badge-active">▶ Em Andamento</span>
+              <span className="badge-active">Em Andamento</span>
             )}
           </div>
         </div>

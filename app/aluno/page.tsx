@@ -28,7 +28,6 @@ export default function AlunoDefaultPage() {
         gap: '12px',
       }}
     >
-      <div style={{ fontSize: '2.5rem' }}>🎓</div>
       <h1 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Entrando no CodeStar como Aluno...</h1>
       <p style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Redirecionando para a sua trilha e dashboard...</p>
       <a href="/dashboard" style={{ color: '#60a5fa', fontSize: '0.85rem', marginTop: '8px' }}>

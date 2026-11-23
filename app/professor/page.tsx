@@ -28,7 +28,6 @@ export default function ProfessorDefaultPage() {
         gap: '12px',
       }}
     >
-      <div style={{ fontSize: '2.5rem' }}>👨‍🏫</div>
       <h1 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Entrando no CodeStar como Professor...</h1>
       <p style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Redirecionando para o painel de turmas e desafios...</p>
       <a href="/dashboard" style={{ color: '#c084fc', fontSize: '0.85rem', marginTop: '8px' }}>

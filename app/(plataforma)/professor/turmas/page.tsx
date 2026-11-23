@@ -231,7 +231,7 @@ export default function ProfessorTurmasPage() {
               ← Dashboard
             </Link>
           </div>
-          <h1 className="dashboard-title">Minhas Turmas 👥</h1>
+          <h1 className="dashboard-title">Minhas Turmas</h1>
           <p className="dashboard-subtitle">
             Crie turmas para agrupar alunos e distribuir desafios rítmicos exclusivos.
           </p>
@@ -279,7 +279,7 @@ export default function ProfessorTurmasPage() {
           )}
           {createError && (
             <p className="form-feedback-message msg-error" role="alert">
-              ⚠ {createError}
+              {createError}
             </p>
           )}
         </form>
@@ -296,7 +296,7 @@ export default function ProfessorTurmasPage() {
             title="Atualizar lista"
             aria-label="Atualizar lista de turmas"
           >
-            🔄
+            Atualizar
           </button>
         </div>
 
@@ -308,7 +308,6 @@ export default function ProfessorTurmasPage() {
 
         {classes.length === 0 ? (
           <div className="empty-state-box" data-testid="empty-classes">
-            <span className="empty-state-icon">🎒</span>
             <p className="empty-state-text">
               Você ainda não tem turmas cadastradas. Use o formulário acima para criar a primeira!
             </p>
@@ -321,7 +320,7 @@ export default function ProfessorTurmasPage() {
                   <h3 className="class-card-name">{item.name}</h3>
                   {item.studentCount !== undefined && (
                     <span className="student-count-badge" title="Alunos inscritos nesta turma">
-                      👥 {item.studentCount} {item.studentCount === 1 ? 'aluno' : 'alunos'}
+                      {item.studentCount} {item.studentCount === 1 ? 'aluno' : 'alunos'}
                     </span>
                   )}
                 </div>
@@ -352,7 +351,7 @@ export default function ProfessorTurmasPage() {
                       }}
                       aria-label={`Copiar link da turma ${item.name}`}
                     >
-                      {copiedLink === item.code ? '✓ Link Copiado!' : '🔗 Copiar Link'}
+                      {copiedLink === item.code ? '✓ Link Copiado!' : 'Copiar Link'}
                     </button>
                   </div>
                 </div>
@@ -362,10 +361,10 @@ export default function ProfessorTurmasPage() {
                     Criada em {new Date(item.created_at).toLocaleDateString('pt-BR')}
                   </span>
                   <Link
-                    href={`/professor/desafios?class_id=${item.id}`}
+                    href={`/professor/turmas/${item.id}`}
                     className="view-class-challenges-link"
                   >
-                    Ver Desafios →
+                    Acompanhar alunos →
                   </Link>
                 </div>
               </div>

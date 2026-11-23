@@ -19,6 +19,9 @@ export interface TrailNode {
 export interface TrailProps {
   nodes: TrailNode[];
   hasClasses?: boolean;
+  classNames?: string[];
+  membershipLoading?: boolean;
+  membershipError?: boolean;
 }
 
 const LEVEL_COLORS: Record<ChallengeLevel, { text: string; bg: string; border: string }> = {
@@ -39,7 +42,13 @@ const LEVEL_COLORS: Record<ChallengeLevel, { text: string; bg: string; border: s
   },
 };
 
-export const Trail: React.FC<TrailProps> = ({ nodes, hasClasses = true }) => {
+export const Trail: React.FC<TrailProps> = ({
+  nodes,
+  hasClasses = true,
+  classNames = [],
+  membershipLoading = false,
+  membershipError = false,
+}) => {
   // Separa desafios oficiais e desafios da turma
   const officialNodes = nodes.filter((n) => !n.isCustom);
   const classNodes = nodes.filter((n) => n.isCustom);
@@ -141,7 +150,7 @@ export const Trail: React.FC<TrailProps> = ({ nodes, hasClasses = true }) => {
   return (
     <div className="trail-root" role="region" aria-label="Trilha de Desafios">
       <div className="trail-header-section">
-        <h1 className="trail-main-title">Trilha Rítmica 🥁</h1>
+        <h1 className="trail-main-title">Trilha Rítmica</h1>
         <p className="trail-description">
           Aprenda conceitos de programação resolvendo desafios musicais passo a passo. Complete cada etapa para desbloquear a próxima.
         </p>
@@ -168,24 +177,35 @@ export const Trail: React.FC<TrailProps> = ({ nodes, hasClasses = true }) => {
 
       {/* 2. Seção "Desafios da turma" */}
       {hasClasses ? (
-        classNodes.length > 0 && (
-          <section className="trail-track-section class-challenges-section" aria-label="Desafios da Turma" data-testid="section-class-challenges">
+        <section className="trail-track-section class-challenges-section" aria-label="Desafios da Turma" data-testid="section-class-challenges">
             <div className="class-section-header">
-              <span className="class-section-badge">Exclusivo</span>
-              <h2 className="trail-section-subtitle">Desafios da Turma 👥</h2>
+              <h2 className="trail-section-subtitle">Desafios da Turma</h2>
               <p className="class-section-desc">
-                Desafios personalizados criados pelo seu professor especialmente para a sua turma.
+                {classNames.length
+                  ? `Você está inscrito em: ${classNames.join(', ')}.`
+                  : 'Você já está inscrito em uma turma.'}
+                {' '}Desafios personalizados publicados pelo professor aparecem aqui.
               </p>
             </div>
-            <div className="trail-track-container">
-              {renderNodesList(classNodes)}
-            </div>
+            {classNodes.length > 0 ? (
+              <div className="trail-track-container">
+                {renderNodesList(classNodes)}
+              </div>
+            ) : (
+              <p className="class-challenges-empty" data-testid="empty-class-challenges">
+                Ainda não há desafios personalizados publicados para esta turma.
+              </p>
+            )}
           </section>
-        )
+      ) : membershipLoading ? (
+        <p className="class-membership-status" role="status">Verificando sua inscrição em turmas...</p>
+      ) : membershipError ? (
+        <p className="class-membership-status" role="status">
+          Não foi possível confirmar sua inscrição agora. Seus desafios oficiais continuam disponíveis.
+        </p>
       ) : (
         /* Se o aluno não pertence a nenhuma turma, mostra convite discreto */
         <aside className="no-class-invite-box" data-testid="no-class-invite" aria-label="Convite para turma">
-          <span className="invite-icon">🏷️</span>
           <div className="invite-text-group">
             <h3 className="invite-title">Tem um código de turma?</h3>
             <p className="invite-desc">

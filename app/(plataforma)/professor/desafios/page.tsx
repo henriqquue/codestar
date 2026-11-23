@@ -237,14 +237,14 @@ export default function ProfessorDesafiosListPage() {
               ← Dashboard
             </Link>
           </div>
-          <h1 className="dashboard-title">Gerenciar Desafios 🎼</h1>
+          <h1 className="dashboard-title">Gerenciar Desafios</h1>
           <p className="dashboard-subtitle">
             Crie novos exercícios rítmicos, associe às suas turmas e acompanhe as publicações.
           </p>
         </div>
         <div className="header-actions-group">
           <Link href="/professor/turmas" className="dashboard-secondary-btn">
-            Minhas Turmas 👥
+            Minhas Turmas
           </Link>
           <Link
             href="/professor/desafios/novo"
@@ -261,7 +261,7 @@ export default function ProfessorDesafiosListPage() {
           className={`form-feedback-message msg-${actionMessage.type}`}
           role={actionMessage.type === 'error' ? 'alert' : 'status'}
         >
-          {actionMessage.type === 'success' ? '✓' : '⚠'} {actionMessage.text}
+          {actionMessage.text}
         </div>
       )}
 
@@ -282,13 +282,12 @@ export default function ProfessorDesafiosListPage() {
             title="Atualizar lista"
             aria-label="Atualizar lista de desafios"
           >
-            🔄
+          Atualizar
           </button>
         </div>
 
         {challenges.length === 0 ? (
           <div className="empty-state-box" data-testid="empty-challenges">
-            <span className="empty-state-icon">🎵</span>
             <p className="empty-state-text">
               Você ainda não criou nenhum desafio. Clique em &quot;+ Novo Desafio&quot; para começar!
             </p>

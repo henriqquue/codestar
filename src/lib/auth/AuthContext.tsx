@@ -50,10 +50,44 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const supabase = useMemo(() => createClient(), []);
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
+
+  const [user, setUser] = useState<User | null>(() => {
+    if (typeof window !== 'undefined') {
+      const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
+      if (demoRole === 'student' || demoRole === 'teacher') {
+        return createDemoUser(demoRole).user;
+      }
+    }
+    return null;
+  });
+
+  const [profile, setProfile] = useState<UserProfile | null>(() => {
+    if (typeof window !== 'undefined') {
+      const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
+      if (demoRole === 'student' || demoRole === 'teacher') {
+        return createDemoUser(demoRole).profile;
+      }
+    }
+    return null;
+  });
+
+  const [isDemo, setIsDemo] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
+      return demoRole === 'student' || demoRole === 'teacher';
+    }
+    return false;
+  });
+
+  const [loading, setLoading] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const demoRole = localStorage.getItem('codestar_demo_role') as UserRole | null;
+      if (demoRole === 'student' || demoRole === 'teacher') {
+        return false;
+      }
+    }
+    return true;
+  });
 
   const fetchProfile = useCallback(
     async (userId: string) => {
@@ -90,6 +124,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loginAsDemo = useCallback((role: UserRole) => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('codestar_demo_role', role);
+      document.cookie = `codestar_demo_role=${role}; Path=/; Max-Age=2592000; SameSite=Lax`;
     }
     const { user: dUser, profile: dProfile } = createDemoUser(role);
     setUser(dUser);
@@ -130,9 +165,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       try {
+        const timeoutPromise = new Promise<{ data: { user: null }; error: Error }>((resolve) =>
+          setTimeout(() => resolve({ data: { user: null }, error: new Error('Auth timeout') }), 3000)
+        );
+
         const {
           data: { user: currentUser },
-        } = await supabase.auth.getUser();
+        } = await Promise.race([supabase.auth.getUser(), timeoutPromise]);
 
         if (mounted) {
           if (currentUser) {
@@ -193,6 +232,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signOut = useCallback(async () => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('codestar_demo_role');
+      document.cookie = 'codestar_demo_role=; Path=/; Max-Age=0; SameSite=Lax';
     }
     try {
       await supabase.auth.signOut();
