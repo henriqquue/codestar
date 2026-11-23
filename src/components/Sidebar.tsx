@@ -8,7 +8,7 @@ import { useAuth } from '@/src/lib/auth/AuthContext';
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const { profile, signOut } = useAuth();
+  const { profile, signOut, isDemo, loginAsDemo } = useAuth();
 
   // Fecha o menu móvel ao teclar ESC
   useEffect(() => {
@@ -110,23 +110,42 @@ export const Sidebar: React.FC = () => {
               );
             })}
 
-            {/* Gerenciar Desafios: Visível APENAS para Professor */}
+            {/* Links Exclusivos do Professor: Turmas e Desafios */}
             {isTeacher && (
-              <li>
-                <Link
-                  href="/professor/desafios"
-                  className={`sidebar-nav-link ${pathname === '/professor/desafios' ? 'is-active' : ''}`}
-                  aria-current={pathname === '/professor/desafios' ? 'page' : undefined}
-                >
-                  <span className="sidebar-link-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 20h9" />
-                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                    </svg>
-                  </span>
-                  <span className="sidebar-link-text">Gerenciar Desafios</span>
-                </Link>
-              </li>
+              <>
+                <li>
+                  <Link
+                    href="/professor/turmas"
+                    className={`sidebar-nav-link ${pathname === '/professor/turmas' ? 'is-active' : ''}`}
+                    aria-current={pathname === '/professor/turmas' ? 'page' : undefined}
+                  >
+                    <span className="sidebar-link-icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                    </span>
+                    <span className="sidebar-link-text">Minhas Turmas</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/professor/desafios"
+                    className={`sidebar-nav-link ${pathname.startsWith('/professor/desafios') ? 'is-active' : ''}`}
+                    aria-current={pathname.startsWith('/professor/desafios') ? 'page' : undefined}
+                  >
+                    <span className="sidebar-link-icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                      </svg>
+                    </span>
+                    <span className="sidebar-link-text">Gerenciar Desafios</span>
+                  </Link>
+                </li>
+              </>
             )}
           </ul>
         </nav>
@@ -155,7 +174,7 @@ export const Sidebar: React.FC = () => {
                   {profile?.name || 'Aluno'}
                 </span>
                 <span className="sidebar-user-role-badge">
-                  {profile?.role === 'teacher' ? '👨‍🏫 Professor' : '🎓 Aluno'}
+                  {profile?.role === 'teacher' ? 'Professor' : 'Aluno'}
                 </span>
               </div>
             </div>
@@ -174,6 +193,32 @@ export const Sidebar: React.FC = () => {
               </svg>
             </button>
           </div>
+
+          {isDemo && loginAsDemo && (
+            <div style={{ marginTop: '8px', padding: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', textAlign: 'center' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  const targetRole = profile?.role === 'teacher' ? 'student' : 'teacher';
+                  loginAsDemo(targetRole);
+                  window.location.href = '/dashboard';
+                }}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  color: '#93c5fd',
+                  fontSize: '0.72rem',
+                  padding: '4px 6px',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  width: '100%',
+                }}
+                title="Trocar papel de demonstração"
+              >
+                ⇄ Ir para visão do {profile?.role === 'teacher' ? 'Aluno' : 'Professor'}
+              </button>
+            </div>
+          )}
         </div>
       </aside>
     </>

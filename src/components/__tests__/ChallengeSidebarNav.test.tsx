@@ -34,7 +34,7 @@ describe('Componente ChallengeSidebarNav', () => {
     // Conferir Grupo 3: Próximos (deve conter o avançado bloqueado)
     const nextGroup = screen.getByText('Próximos desafios').closest('.drawer-group');
     expect(nextGroup).toHaveTextContent(advanced.title);
-    expect(nextGroup).toHaveTextContent('🔒');
+    expect(nextGroup?.querySelector('[aria-label^="Desafio bloqueado:"]')).toBeInTheDocument();
   });
 
   it('desabilita o botão "Próximo" quando o desafio atual ainda não foi concluído', () => {
@@ -54,7 +54,7 @@ describe('Componente ChallengeSidebarNav', () => {
     );
 
     // O botão Próximo deve estar desabilitado
-    const nextBtn = screen.getByRole('button', { name: /próximo 🔒/i });
+    const nextBtn = screen.getByRole('button', { name: /próximo desafio bloqueado/i });
     expect(nextBtn).toBeDisabled();
   });
 

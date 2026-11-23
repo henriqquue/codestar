@@ -92,9 +92,10 @@ export const ChallengeSidebarNav: React.FC<ChallengeSidebarNavProps> = ({
                   type="button"
                   disabled
                   className="quick-nav-btn next-btn is-disabled"
+                  aria-label="Próximo desafio bloqueado"
                   title="Conclua o desafio atual para avançar"
                 >
-                  Próximo 🔒
+                  Próximo
                 </button>
               )
             ) : (
@@ -159,7 +160,6 @@ export const ChallengeSidebarNav: React.FC<ChallengeSidebarNavProps> = ({
                     <li key={ch.id}>
                       {isUnlocked ? (
                         <Link href={`/desafio/${ch.id}`} className="drawer-item-link is-unlocked">
-                          <span className="item-status-icon">🔓</span>
                           <span className="item-name">{ch.title}</span>
                           <span className="item-xp">+{ch.xp} XP</span>
                         </Link>
@@ -168,9 +168,9 @@ export const ChallengeSidebarNav: React.FC<ChallengeSidebarNavProps> = ({
                           className="drawer-item-link is-locked"
                           role="link"
                           aria-disabled="true"
+                          aria-label={`Desafio bloqueado: ${ch.title}`}
                           title="Conclua o desafio anterior para liberar"
                         >
-                          <span className="item-status-icon">🔒</span>
                           <span className="item-name">{ch.title}</span>
                           <span className="item-xp">+{ch.xp} XP</span>
                         </div>

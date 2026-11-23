@@ -11,9 +11,23 @@ export default function LoginPage() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Acesso direto sem login manual
+  const handleQuickAccess = (role: 'student' | 'teacher') => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('codestar_demo_role', role);
+        document.cookie = `codestar_demo_role=${role}; Path=/; Max-Age=2592000; SameSite=Lax`;
+      } catch {
+        // ignora
+      }
+      window.location.href = '/dashboard';
+    }
+  };
 
   // Login com Google
   const handleGoogleLogin = async () => {
@@ -118,7 +132,6 @@ export default function LoginPage() {
         {/* Mensagens de Alerta */}
         {errorMessage && (
           <div className="auth-alert error" role="alert">
-            <span className="alert-icon">⚠️</span>
             <span>{errorMessage}</span>
           </div>
         )}
@@ -149,17 +162,42 @@ export default function LoginPage() {
 
           <div className="auth-field">
             <label htmlFor="auth-password">Senha</label>
-            <input
-              id="auth-password"
-              type="password"
-              placeholder="Mínimo 6 caracteres"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isLoading}
-              required
-              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-              className="auth-input"
-            />
+            <div className="password-input-container">
+              <input
+                id="auth-password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Mínimo 6 caracteres"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+                required
+                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                className="auth-input password-input"
+              />
+              <button
+                type="button"
+                className="password-visibility-btn"
+                onClick={() => setShowPassword((visible) => !visible)}
+                disabled={isLoading}
+                aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                aria-pressed={showPassword}
+                aria-controls="auth-password"
+              >
+                {showPassword ? (
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                    <path d="M9.9 5.2A11 11 0 0 1 12 5c5 0 8.3 4.3 9.5 6.2a1.5 1.5 0 0 1 0 1.6 15 15 0 0 1-3.1 3.6" />
+                    <path d="M6.2 6.2a15.5 15.5 0 0 0-3.7 5 1.5 1.5 0 0 0 0 1.6C3.7 14.7 7 19 12 19a10 10 0 0 0 3-.5" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+                    <circle cx="12" cy="12" r="2.7" />
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
 
           <button type="submit" disabled={isLoading} className="auth-submit-btn">
@@ -170,6 +208,64 @@ export default function LoginPage() {
               : 'Criar Minha Conta'}
           </button>
         </form>
+
+        {/* Acesso Rápido / Modo Demonstração (Sem necessidade de login/senha) */}
+        <div className="auth-quick-access-section" style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+          <p style={{ fontSize: '0.82rem', color: '#94a3b8', textAlign: 'center', marginBottom: '12px' }}>
+<strong>Acesso Rápido / Demonstração</strong> (sem precisar logar)
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <button
+              type="button"
+              onClick={() => handleQuickAccess('student')}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '12px 8px',
+                background: 'rgba(59, 130, 246, 0.2)',
+                border: '1px solid #3b82f6',
+                borderRadius: '8px',
+                color: '#93c5fd',
+                fontSize: '0.88rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              title="Acessar imediatamente a visão do aluno"
+              data-testid="btn-demo-student"
+            >
+              <span>Sou Aluno</span>
+              <small style={{ fontSize: '0.72rem', color: '#bfdbfe', fontWeight: 'normal' }}>Trilha e desafios</small>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleQuickAccess('teacher')}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '12px 8px',
+                background: 'rgba(168, 85, 247, 0.2)',
+                border: '1px solid #a855f7',
+                borderRadius: '8px',
+                color: '#d8b4fe',
+                fontSize: '0.88rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              title="Acessar imediatamente a visão do professor"
+              data-testid="btn-demo-teacher"
+            >
+              <span>Sou Professor</span>
+              <small style={{ fontSize: '0.72rem', color: '#e9d5ff', fontWeight: 'normal' }}>Turmas e desafios</small>
+            </button>
+          </div>
+        </div>
 
         {/* Alternância Entrar / Criar Conta */}
         <div className="auth-switch-mode">

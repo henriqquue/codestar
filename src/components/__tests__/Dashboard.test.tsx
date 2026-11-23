@@ -24,11 +24,14 @@ jest.mock('../../lib/supabase/client', () => ({
 }));
 
 // Variáveis de controle para os mocks de Auth e Progress
-let mockAuthData = {
-  user: null as any,
-  profile: null as any,
+let mockAuthData: any = {
+  user: null,
+  profile: null,
   loading: true,
   signOut: jest.fn(),
+  refreshProfile: jest.fn(),
+  loginAsDemo: jest.fn(),
+  isDemo: false,
 };
 
 let mockProgressData = {

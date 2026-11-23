@@ -118,7 +118,7 @@ export const ChallengeSelector: React.FC<ChallengeSelectorProps> = ({
               Fase <strong>{currentChallenge.order}</strong> de {challenges.length}
             </span>
             <span className="track-total-xp">
-              <span className="text-amber-400">⚡</span> {totalXp} XP no total
+              {totalXp} XP no total
             </span>
           </div>
         </div>
@@ -172,7 +172,7 @@ export const ChallengeSelector: React.FC<ChallengeSelectorProps> = ({
                 {/* Linha inferior: XP e Indicador de Status */}
                 <div className="card-bottom-row">
                   <span className="card-xp-pill">
-                    <span className="xp-star">⭐</span> +{ch.xp} XP
+                    +{ch.xp} XP
                   </span>
 
                   {isActive ? (
@@ -198,7 +198,6 @@ export const ChallengeSelector: React.FC<ChallengeSelectorProps> = ({
           Selecionar desafio
         </label>
         <div className="mobile-select-wrapper">
-          <span className="mobile-select-icon">🎯</span>
           <select
             id="challenge-select"
             aria-label="Selecionar desafio"

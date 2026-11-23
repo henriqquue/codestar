@@ -38,8 +38,16 @@ CREATE TABLE IF NOT EXISTS public.custom_challenges (
   spec JSONB NOT NULL,
   level TEXT NOT NULL CHECK (level IN ('basic', 'intermediate', 'advanced')) DEFAULT 'basic',
   xp INTEGER NOT NULL DEFAULT 10,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  published BOOLEAN NOT NULL DEFAULT false,
+  reference_solution TEXT
 );
+
+-- Mantém instalações existentes compatíveis com o editor de desafios.
+ALTER TABLE public.custom_challenges
+  ADD COLUMN IF NOT EXISTS published BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE public.custom_challenges
+  ADD COLUMN IF NOT EXISTS reference_solution TEXT;
 
 CREATE TABLE IF NOT EXISTS public.progress (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,

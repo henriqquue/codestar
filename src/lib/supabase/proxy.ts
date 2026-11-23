@@ -3,6 +3,23 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { resolveRedirect, UserRole } from '@/src/lib/auth/redirect';
 
 export async function updateSession(request: NextRequest) {
+  const demoRoleCookie = request.cookies.get('codestar_demo_role')?.value;
+  if (demoRoleCookie === 'student' || demoRoleCookie === 'teacher') {
+    const url = request.nextUrl.clone();
+    const targetRedirect = resolveRedirect({
+      hasSession: true,
+      hasProfile: true,
+      role: demoRoleCookie,
+      pathname: request.nextUrl.pathname,
+    });
+
+    if (targetRedirect && targetRedirect !== request.nextUrl.pathname) {
+      url.pathname = targetRedirect;
+      return NextResponse.redirect(url);
+    }
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
