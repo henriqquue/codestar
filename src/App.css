@@ -1247,6 +1247,12 @@
   margin: 0 auto;
 }
 
+/* Na tela de desafio, remove restrição de largura para aproveitar todo o espaço */
+.platform-content-area:has(.challenge-page-wrapper) {
+  max-width: 100%;
+  padding: 1rem 1.25rem;
+}
+
 /* --------------------------------------------------------------------------
    Menu Lateral Global (Sidebar)
    -------------------------------------------------------------------------- */
@@ -1667,6 +1673,15 @@
   font-weight: 600;
 }
 
+/* Wrapper da página de desafio: sidebar ETAPAS + área principal lado a lado */
+.challenge-page-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  width: 100%;
+  min-height: calc(100vh - 3rem);
+}
+
 .challenge-workspace-wrapper {
   display: flex;
   align-items: stretch;
@@ -1689,6 +1704,11 @@
   flex-shrink: 0;
   overflow: hidden;
   transition: width 0.2s ease;
+  align-self: flex-start;
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
 }
 
 .challenge-nav-drawer.is-collapsed {
@@ -2165,6 +2185,10 @@
   }
 
   .challenge-workspace-wrapper {
+    flex-direction: column;
+  }
+
+  .challenge-page-wrapper {
     flex-direction: column;
   }
 
