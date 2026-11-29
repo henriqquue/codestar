@@ -4,6 +4,8 @@
 
 O **CodeStar** é uma plataforma educacional gamificada desenvolvida para o ensino de lógica de programação por meio da composição e execução de ritmos musicais. Através de uma Linguagem de Domínio Específico (DSL) declarativa e minimalista, estudantes interagem com conceitos fundamentais de computação (sequenciamento temporal, repetição/loops com `REPEAT`, restrições de código e otimização) enquanto recebem feedback visual e síntese sonora em tempo real via Web Audio API.
 
+Na tela de resolução de desafios, após a execução do ritmo composto pelo aluno (com sucesso ou falha), a plataforma também reproduz automaticamente o **ritmo esperado** (após pausa de 1 passo / `0,6 s`) para facilitar a comparação auditiva, além de disponibilizar o botão **"Ouvir ritmo esperado"** para consulta a qualquer momento.
+
 A plataforma suporta dois papéis de usuário (**Aluno** e **Professor**), integrando autenticação segura, banco de dados relacional com Row Level Security (RLS), persistência de progresso, gestão de turmas com códigos únicos e um editor avançado de desafios rítmicos.
 
 * **Aplicação em Produção:** [https://codestar-chi.vercel.app](https://codestar-chi.vercel.app)
@@ -88,6 +90,21 @@ npm run build
 # Inicialização do build local de produção
 npm run start
 ```
+
+---
+
+## Testes e Cobertura
+
+* **Suítes / Testes:** 21 suítes, 214 testes passando (0 falhas, 0 ignorados) via `npm run test:coverage`.
+
+| Módulo | % Instruções | % Ramos | % Funções | % Linhas |
+| :--- | :---: | :---: | :---: | :---: |
+| `audio` (`engine.ts`) | 98,66% | 75,86% | 92,85% | 98,61% |
+| `challenge` (`challenge.ts`) | 96,03% | 96,05% | 100% | 96,62% |
+| `dsl` | 95,63% | 84,69% | 95,23% | 95,50% |
+| `state` (`appReducer.ts`) | 93,87% | 88,67% | 100% | 93,75% |
+| `components` | 57,24% | 48,47% | 58,19% | 58,63% |
+| **Total (`All files`)** | **75,86%** | **61,98%** | **69,18%** | **77,22%** |
 
 ---
 
