@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useReducer, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useReducer, useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import { Challenge, checkChallenge } from '../challenge/challenge';
 import { getExpectedRhythmEvents } from '../challenge/expectedRhythm';
 import { compileCode } from '../dsl';
@@ -31,6 +31,7 @@ export const ChallengeWorkspace: React.FC<ChallengeWorkspaceProps> = ({
   autoPlayExpected = AUTO_PLAY_EXPECTED,
 }) => {
   const [state, dispatch] = useReducer(appReducer, initialState);
+  const [isManualExpected, setIsManualExpected] = useState(false);
   const audioEngineRef = useRef<AudioEngine | null>(null);
   const gapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const playbackSessionRef = useRef<number>(0);
@@ -46,6 +47,7 @@ export const ChallengeWorkspace: React.FC<ChallengeWorkspaceProps> = ({
       clearTimeout(gapTimerRef.current);
       gapTimerRef.current = null;
     }
+    setIsManualExpected(false);
     audioEngineRef.current?.stop();
   }, []);
 
@@ -94,12 +96,14 @@ export const ChallengeWorkspace: React.FC<ChallengeWorkspaceProps> = ({
           },
           onEnd: () => {
             if (playbackSessionRef.current !== sessionId) return;
+            setIsManualExpected(false);
             dispatch({ type: 'FINISH_EXPECTED_PLAYING' });
           },
         });
       } catch (err) {
         console.error('Erro ao reproduzir ritmo esperado:', err);
         if (playbackSessionRef.current === sessionId) {
+          setIsManualExpected(false);
           dispatch({ type: 'STOP_PLAYING' });
         }
       }
@@ -124,6 +128,7 @@ export const ChallengeWorkspace: React.FC<ChallengeWorkspaceProps> = ({
       gapTimerRef.current = null;
     }
 
+    setIsManualExpected(false);
     dispatch({ type: 'START_PLAYING' });
     onAttempt?.();
 
@@ -188,6 +193,7 @@ export const ChallengeWorkspace: React.FC<ChallengeWorkspaceProps> = ({
       clearTimeout(gapTimerRef.current);
       gapTimerRef.current = null;
     }
+    setIsManualExpected(true);
     void playExpectedSequence(sessionId);
   }, [state.uiState, expectedRhythm.available, playExpectedSequence]);
 
@@ -209,13 +215,16 @@ export const ChallengeWorkspace: React.FC<ChallengeWorkspaceProps> = ({
     (state.uiState === 'valid' || state.uiState === 'completed') &&
     Boolean(state.compilation && state.compilation.events.length > 0);
 
-  const showingExpected = state.playingPhase === 'expected' && expectedRhythm.available;
+  const showingExpected =
+    state.playingPhase === 'expected' && expectedRhythm.available && !isManualExpected;
   const visualizerEvents = showingExpected
     ? expectedRhythm.events
     : state.compilation?.events || [];
   const visualizerTotalSteps = showingExpected
     ? expectedRhythm.totalSteps
     : state.compilation?.totalSteps || 0;
+  const visualizerActiveStep =
+    state.playingPhase === 'expected' && isManualExpected ? null : state.activeStep;
 
   return (
     <div className="challenge-workspace-root">
@@ -236,7 +245,7 @@ export const ChallengeWorkspace: React.FC<ChallengeWorkspaceProps> = ({
         <section className="panel-column panel-right" aria-label="Painel de visualização e controles">
           <RhythmVisualizer
             events={visualizerEvents}
-            activeStep={state.activeStep}
+            activeStep={visualizerActiveStep}
             totalSteps={visualizerTotalSteps}
             playbackPhase={state.playingPhase}
           />

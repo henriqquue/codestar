@@ -183,12 +183,14 @@ describe('Componente ChallengeWorkspace - Fluxo de Interface e Estados', () => {
     render(<ChallengeWorkspace challenge={MVP_CHALLENGE} />);
     const expectedBtn = screen.getByRole('button', { name: /ouvir ritmo esperado/i });
 
-    // 1. Sem código digitado (estado initial)
+    // 1. Sem código digitado (estado initial): toca áudio, mas não revela a resposta no visualizador
     await act(async () => {
       fireEvent.click(expectedBtn);
     });
     expect(mockPlay).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('visualizer-phase-label')).toHaveTextContent('Ritmo esperado');
+    expect(screen.queryByText('PAUSA')).toBeNull();
+    expect(screen.getByText(/escreva seu código para ver o ritmo aqui/i)).toBeInTheDocument();
 
     const firstHandlers = mockPlay.mock.calls[0][1];
     act(() => {
