@@ -771,6 +771,32 @@
   color: var(--text-main);
 }
 
+.visualizer-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.visualizer-phase-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+}
+
+.visualizer-phase-badge.phase-student {
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.15);
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.visualizer-phase-badge.phase-expected {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
 .visualizer-step-count {
   font-size: 0.8rem;
   color: var(--text-dim);
@@ -992,6 +1018,21 @@
 .btn-replay:hover {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   transform: translateY(-2px);
+}
+
+/* Botão Ouvir Ritmo Esperado */
+.btn-expected {
+  flex: 0 0 auto;
+  background: rgba(245, 158, 11, 0.12);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.btn-expected:not(:disabled):hover {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fef3c7;
+  border-color: #f59e0b;
+  transform: translateY(-1px);
 }
 
 /* Botão Limpar */

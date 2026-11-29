@@ -9,12 +9,15 @@ interface RunControlsProps {
   onReplay: () => void;
   onClear: () => void;
   canExecute: boolean;
+  hasExpectedRhythm?: boolean;
+  onPlayExpected?: () => void;
 }
 
 /**
  * Controles de execução do ritmo:
  * - Botão 'Executar' que se transforma em 'Parar' durante a reprodução
  * - Botão 'Ouvir novamente' quando o desafio for concluído
+ * - Botão 'Ouvir ritmo esperado' para comparação auditiva a qualquer momento
  * - Botão 'Limpar' para reiniciar o código
  */
 export const RunControls: React.FC<RunControlsProps> = ({
@@ -24,6 +27,8 @@ export const RunControls: React.FC<RunControlsProps> = ({
   onReplay,
   onClear,
   canExecute,
+  hasExpectedRhythm = false,
+  onPlayExpected,
 }) => {
   const isPlaying = uiState === 'playing';
   const isCompleted = uiState === 'completed';
@@ -67,6 +72,22 @@ export const RunControls: React.FC<RunControlsProps> = ({
             <polygon points="5 3 19 12 5 21 5 3" />
           </svg>
           EXECUTAR
+        </button>
+      )}
+
+      {hasExpectedRhythm && onPlayExpected && (
+        <button
+          type="button"
+          onClick={onPlayExpected}
+          disabled={isPlaying}
+          className="btn-control btn-expected"
+          aria-label="Ouvir ritmo esperado"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          OUVIR RITMO ESPERADO
         </button>
       )}
 

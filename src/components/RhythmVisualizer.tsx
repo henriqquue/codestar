@@ -1,10 +1,12 @@
 import React from 'react';
 import { RhythmEvent } from '../dsl/types';
+import { PlayingPhase } from '../state/appReducer';
 
 interface RhythmVisualizerProps {
   events: RhythmEvent[];
   activeStep: number | null;
   totalSteps: number;
+  playbackPhase?: PlayingPhase | null;
 }
 
 /**
@@ -15,8 +17,15 @@ export const RhythmVisualizer: React.FC<RhythmVisualizerProps> = ({
   events,
   activeStep,
   totalSteps,
+  playbackPhase = null,
 }) => {
   const hasEvents = events.length > 0;
+  const phaseLabel =
+    playbackPhase === 'expected'
+      ? 'Ritmo esperado'
+      : playbackPhase === 'student' || playbackPhase === 'gap'
+        ? 'Seu ritmo'
+        : null;
 
   // Organiza eventos por stepIndex para renderizar cada passo
   // Se houver múltiplos eventos no mesmo passo, agrupa
@@ -42,11 +51,26 @@ export const RhythmVisualizer: React.FC<RhythmVisualizerProps> = ({
           </svg>
           <h2 className="visualizer-title">Visualização do Ritmo</h2>
         </div>
-        {hasEvents && (
-          <span className="visualizer-step-count">
-            {totalSteps} {totalSteps === 1 ? 'passo' : 'passos'}
+        <div className="visualizer-header-meta">
+          <span
+            className={`visualizer-phase-badge ${
+              playbackPhase === 'expected'
+                ? 'phase-expected'
+                : phaseLabel
+                  ? 'phase-student'
+                  : 'sr-only'
+            }`}
+            aria-live="polite"
+            data-testid="visualizer-phase-label"
+          >
+            {phaseLabel ?? ''}
           </span>
-        )}
+          {hasEvents && (
+            <span className="visualizer-step-count">
+              {totalSteps} {totalSteps === 1 ? 'passo' : 'passos'}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="visualizer-body">

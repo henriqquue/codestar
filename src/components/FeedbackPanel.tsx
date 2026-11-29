@@ -2,12 +2,14 @@ import React from 'react';
 import { DSLError } from '../dsl/types';
 import { ChallengeCheckResult } from '../challenge/challenge';
 import { UiState } from './RunControls';
+import { PlayingPhase } from '../state/appReducer';
 
 interface FeedbackPanelProps {
   uiState: UiState;
   errors: DSLError[];
   checkResult: ChallengeCheckResult | null;
   onReplay?: () => void;
+  playingPhase?: PlayingPhase | null;
 }
 
 /**
@@ -19,6 +21,7 @@ export const FeedbackPanel: React.FC<FeedbackPanelProps> = ({
   uiState,
   errors,
   checkResult,
+  playingPhase = null,
 }) => {
   // Estado 1: Desafio concluído com sucesso
   if (uiState === 'completed' && checkResult?.success) {
@@ -66,6 +69,19 @@ export const FeedbackPanel: React.FC<FeedbackPanelProps> = ({
 
   // Estado 3: Reproduzindo áudio
   if (uiState === 'playing') {
+    const playingTitle =
+      playingPhase === 'expected'
+        ? 'TOCANDO RITMO ESPERADO'
+        : playingPhase === 'gap'
+          ? 'PREPARANDO RITMO ESPERADO...'
+          : 'TOCANDO RITMO';
+    const playingMessage =
+      playingPhase === 'expected'
+        ? 'Ouça o ritmo esperado para comparar com a sua criação!'
+        : playingPhase === 'gap'
+          ? 'Pausa de um passo antes de reproduzir o ritmo esperado.'
+          : 'Sintetizando áudio em tempo real. Observe o passo ativo iluminado na grade acima!';
+
     return (
       <section className="feedback-card feedback-playing" role="status" aria-live="polite">
         <div className="feedback-icon-container">
@@ -76,10 +92,8 @@ export const FeedbackPanel: React.FC<FeedbackPanelProps> = ({
           </svg>
         </div>
         <div className="feedback-content">
-          <h3 className="feedback-title">TOCANDO RITMO</h3>
-          <p className="feedback-message">
-            Sintetizando áudio em tempo real. Observe o passo ativo iluminado na grade acima!
-          </p>
+          <h3 className="feedback-title">{playingTitle}</h3>
+          <p className="feedback-message">{playingMessage}</p>
         </div>
       </section>
     );
