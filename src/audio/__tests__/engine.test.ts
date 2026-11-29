@@ -280,4 +280,56 @@ describe('Motor de Áudio - AudioEngine e Síntese Web Audio', () => {
     expect(lastCreatedContext?.close).toHaveBeenCalledTimes(1);
     expect(lastCreatedContext?.state).toBe('closed');
   });
+
+  it('agenda o ritmo esperado após o término do ritmo do aluno sem sobreposição temporal', async () => {
+    const engine = new AudioEngine();
+    const studentEvents: RhythmEvent[] = [
+      { stepIndex: 0, type: 'play', instrument: 'kick', line: 1 },
+    ];
+    const expectedEvents: RhythmEvent[] = [
+      { stepIndex: 0, type: 'play', instrument: 'snare', line: 1 },
+    ];
+
+    await engine.play(studentEvents);
+    const firstOsc = lastCreatedContext?.createdNodes.find(
+      (n) => n instanceof MockOscillatorNode
+    ) as MockOscillatorNode;
+    const studentStartTime = firstOsc.startCalls[0];
+
+    // Avança o tempo até o fim do ritmo do aluno + pausa de 0,6 s (simula avanço do relógio)
+    jest.runAllTimers();
+    if (lastCreatedContext) {
+      lastCreatedContext.currentTime = 1.5;
+    }
+
+    await engine.play(expectedEvents);
+    const oscillators = (lastCreatedContext?.createdNodes.filter(
+      (n) => n instanceof MockOscillatorNode
+    ) || []) as MockOscillatorNode[];
+    const expectedStartTime = oscillators[oscillators.length - 1].startCalls[0];
+
+    expect(expectedStartTime).toBeGreaterThan(studentStartTime + STEP_SECONDS);
+  });
+
+  it('cancela todos os nós de áudio agendados ao chamar stop()', async () => {
+    const engine = new AudioEngine();
+    const events: RhythmEvent[] = [
+      { stepIndex: 0, type: 'play', instrument: 'kick', line: 1 },
+      { stepIndex: 1, type: 'play', instrument: 'snare', line: 2 },
+    ];
+
+    await engine.play(events);
+    const createdOscillators = (lastCreatedContext?.createdNodes.filter(
+      (n) => n instanceof MockOscillatorNode
+    ) || []) as MockOscillatorNode[];
+    expect(createdOscillators.length).toBeGreaterThan(0);
+
+    engine.stop();
+
+    for (const osc of createdOscillators) {
+      expect(osc.stop).toHaveBeenCalled();
+      expect(osc.disconnect).toHaveBeenCalled();
+    }
+    expect(engine.isPlaying()).toBe(false);
+  });
 });

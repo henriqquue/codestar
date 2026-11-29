@@ -61,6 +61,8 @@ describe('Estado da Aplicação - appReducer', () => {
       compilation: dummyCompilationWithEvents,
       activeStep: 2,
       checkResult: { success: true, message: 'Ok' },
+      playingPhase: null,
+      prePlayUiState: null,
     };
     const action: AppAction = { type: 'TYPE_CODE', payload: '   \n  ' };
 
@@ -246,6 +248,8 @@ describe('Estado da Aplicação - appReducer', () => {
       compilation: dummyCompilationWithEvents,
       activeStep: null,
       checkResult: { success: true, message: 'Ok' },
+      playingPhase: null,
+      prePlayUiState: null,
     };
     const action: AppAction = { type: 'CLEAR_CODE' };
 
@@ -305,6 +309,12 @@ describe('Estado da Aplicação - appReducer', () => {
       { type: 'COMPILE_RESULT', payload: dummyCompilationEmpty },
       { type: 'START_PLAYING' },
       { type: 'STEP_CHANGED', payload: 1 },
+      {
+        type: 'FINISH_STUDENT_PLAYING',
+        payload: { checkResult: { success: false, message: 'Ajuste' }, willPlayExpected: true },
+      },
+      { type: 'START_EXPECTED_PLAYING' },
+      { type: 'FINISH_EXPECTED_PLAYING' },
       { type: 'FINISH_PLAYING', payload: { success: true, message: 'Ok' } },
       { type: 'FINISH_PLAYING', payload: { success: false, message: 'Erro' } },
       { type: 'STOP_PLAYING' },
@@ -318,6 +328,150 @@ describe('Estado da Aplicação - appReducer', () => {
       currentState = appReducer(currentState, action);
       expect(validUiStates.has(currentState.uiState)).toBe(true);
     }
+  });
+
+  it('inicia subfase esperada ao fim do ritmo do aluno e preserva o resultado ao concluir', () => {
+    let state = appReducer(initialState, {
+      type: 'TYPE_CODE',
+      payload: 'INSTRUMENT kick\nPLAY',
+    });
+    state = appReducer(state, {
+      type: 'COMPILE_RESULT',
+      payload: dummyCompilationWithEvents,
+    });
+    state = appReducer(state, { type: 'START_PLAYING' });
+    expect(state.uiState).toBe('playing');
+    expect(state.playingPhase).toBe('student');
+
+    const failResult: ChallengeCheckResult = { success: false, message: 'Faltou uma batida' };
+    state = appReducer(state, {
+      type: 'FINISH_STUDENT_PLAYING',
+      payload: { checkResult: failResult, willPlayExpected: true },
+    });
+
+    // Mantém estado de topo 'playing' durante a pausa e preserva o checkResult já avaliado
+    expect(state.uiState).toBe('playing');
+    expect(state.playingPhase).toBe('gap');
+    expect(state.checkResult).toEqual(failResult);
+
+    state = appReducer(state, { type: 'START_EXPECTED_PLAYING' });
+    expect(state.uiState).toBe('playing');
+    expect(state.playingPhase).toBe('expected');
+    expect(state.activeStep).toBe(0);
+
+    state = appReducer(state, { type: 'FINISH_EXPECTED_PLAYING' });
+    expect(state.uiState).toBe('valid');
+    expect(state.playingPhase).toBeNull();
+    expect(state.activeStep).toBeNull();
+    expect(state.checkResult).toEqual(failResult);
+  });
+
+  it('STOP_PLAYING cancela tanto a fase do aluno quanto a fase do ritmo esperado', () => {
+    let state: AppState = {
+      ...initialState,
+      uiState: 'valid',
+      code: 'INSTRUMENT kick\nPLAY',
+      compilation: dummyCompilationWithEvents,
+    };
+
+    // Parar durante fase esperada retorna ao estado anterior sem alterar checkResult
+    const failResult: ChallengeCheckResult = { success: false, message: 'Tente novamente' };
+    state = appReducer(state, { type: 'START_PLAYING' });
+    state = appReducer(state, {
+      type: 'FINISH_STUDENT_PLAYING',
+      payload: { checkResult: failResult, willPlayExpected: true },
+    });
+    state = appReducer(state, { type: 'START_EXPECTED_PLAYING' });
+    state = appReducer(state, { type: 'STOP_PLAYING' });
+
+    expect(state.uiState).toBe('valid');
+    expect(state.playingPhase).toBeNull();
+    expect(state.activeStep).toBeNull();
+    expect(state.checkResult).toEqual(failResult);
+  });
+
+  it('permite reprodução manual do ritmo esperado com código em erro e retorna a error ao finalizar', () => {
+    let state: AppState = {
+      ...initialState,
+      uiState: 'error',
+      code: 'PLAY',
+      compilation: dummyCompilationWithError,
+      checkResult: null,
+    };
+
+    state = appReducer(state, { type: 'START_EXPECTED_PLAYING' });
+    expect(state.uiState).toBe('playing');
+    expect(state.playingPhase).toBe('expected');
+
+    state = appReducer(state, { type: 'FINISH_EXPECTED_PLAYING' });
+    expect(state.uiState).toBe('error');
+    expect(state.playingPhase).toBeNull();
+    expect(state.checkResult).toBeNull();
+  });
+
+  it('FINISH_STUDENT_PLAYING com willPlayExpected=false transita direto para completed ou valid', () => {
+    const passResult: ChallengeCheckResult = { success: true, message: 'Parabéns!' };
+    let state: AppState = { ...initialState, uiState: 'playing', playingPhase: 'student' };
+
+    state = appReducer(state, {
+      type: 'FINISH_STUDENT_PLAYING',
+      payload: { checkResult: passResult, willPlayExpected: false },
+    });
+
+    expect(state.uiState).toBe('completed');
+    expect(state.playingPhase).toBeNull();
+    expect(state.checkResult).toEqual(passResult);
+  });
+
+  it('COMPILE_RESULT durante playing atualiza compilação e prePlayUiState sem interromper a reprodução', () => {
+    let state: AppState = {
+      ...initialState,
+      uiState: 'playing',
+      playingPhase: 'expected',
+      code: 'PLAY',
+      prePlayUiState: 'editing',
+    };
+
+    state = appReducer(state, { type: 'COMPILE_RESULT', payload: dummyCompilationWithError });
+    expect(state.uiState).toBe('playing');
+    expect(state.prePlayUiState).toBe('error');
+
+    state = appReducer(state, { type: 'COMPILE_RESULT', payload: dummyCompilationWithEvents });
+    expect(state.uiState).toBe('playing');
+    expect(state.prePlayUiState).toBe('valid');
+
+    state = appReducer(state, { type: 'COMPILE_RESULT', payload: dummyCompilationEmpty });
+    expect(state.uiState).toBe('playing');
+    expect(state.prePlayUiState).toBe('initial');
+
+    state = appReducer(state, { type: 'FINISH_EXPECTED_PLAYING' });
+    expect(state.uiState).toBe('initial');
+  });
+
+  it('FINISH_EXPECTED_PLAYING resolve estado via fallback quando prePlayUiState é nulo', () => {
+    const fromCompleted = appReducer(
+      { ...initialState, uiState: 'playing', checkResult: { success: true, message: 'Ok' } },
+      { type: 'FINISH_EXPECTED_PLAYING' }
+    );
+    expect(fromCompleted.uiState).toBe('completed');
+
+    const fromEmpty = appReducer(
+      { ...initialState, uiState: 'playing', code: '' },
+      { type: 'FINISH_EXPECTED_PLAYING' }
+    );
+    expect(fromEmpty.uiState).toBe('initial');
+
+    const fromError = appReducer(
+      { ...initialState, uiState: 'playing', code: 'PLAY', compilation: dummyCompilationWithError },
+      { type: 'FINISH_EXPECTED_PLAYING' }
+    );
+    expect(fromError.uiState).toBe('error');
+
+    const fromValid = appReducer(
+      { ...initialState, uiState: 'playing', code: 'INSTRUMENT kick\nPLAY', compilation: dummyCompilationWithEvents },
+      { type: 'FINISH_EXPECTED_PLAYING' }
+    );
+    expect(fromValid.uiState).toBe('valid');
   });
 });
 
