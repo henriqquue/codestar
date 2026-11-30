@@ -24,7 +24,7 @@ export interface ChallengeEditorProps {
 
 export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
   const supabase = useMemo(() => createClient(), []);
 
   // Dados do formulário
@@ -79,26 +79,23 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
       setLoading(true);
       try {
         // Busca turmas
-        const { data: classesData } = await supabase
-          .from('classes')
-          .select('id, name')
-          .eq('teacher_id', user!.id)
-          .order('name');
-
-        let mergedClasses = classesData ? [...classesData] : [];
-        if (typeof window !== 'undefined') {
+        let mergedClasses: Array<{ id: string; name: string }> = [];
+        if (isDemo) {
           try {
             const demoClassesStr = localStorage.getItem('codestar_demo_classes');
             if (demoClassesStr) {
-              const demoClasses: Array<{ id: string; name: string }> = JSON.parse(demoClassesStr);
-              const ids = new Set(mergedClasses.map((c) => c.id));
-              for (const dc of demoClasses) {
-                if (!ids.has(dc.id)) mergedClasses.push({ id: dc.id, name: dc.name });
-              }
+              mergedClasses = JSON.parse(demoClassesStr) as Array<{ id: string; name: string }>;
             }
           } catch {
             // ignora
           }
+        } else {
+          const { data: classesData } = await supabase
+            .from('classes')
+            .select('id, name')
+            .eq('teacher_id', user!.id)
+            .order('name');
+          mergedClasses = classesData ? [...classesData] : [];
         }
 
         if (mounted) {
@@ -107,14 +104,27 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
 
         // Se for edição, busca desafio
         if (challengeId) {
-          const { data: ch, error } = await supabase
-            .from('custom_challenges')
-            .select('*')
-            .eq('id', challengeId)
-            .eq('teacher_id', user!.id)
-            .single();
+          let challenge: any = null;
+          if (isDemo) {
+            try {
+              const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+              const demoChallenges = demoChStr ? JSON.parse(demoChStr) : [];
+              challenge = demoChallenges.find((item: any) => item.id === challengeId) || null;
+            } catch {
+              challenge = null;
+            }
+          } else {
+            const { data, error } = await supabase
+              .from('custom_challenges')
+              .select('*')
+              .eq('id', challengeId)
+              .eq('teacher_id', user!.id)
+              .single();
+            if (!error) challenge = data;
+          }
 
-          if (mounted && ch && !error) {
+          if (mounted && challenge) {
+            const ch = challenge;
             setTitle(ch.title || '');
             setClassId(ch.class_id || '');
             setObjective(ch.objective || '');
@@ -127,30 +137,6 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
             if (ch.reference_solution) setReferenceSolution(ch.reference_solution);
             if (ch.published) setIsPublishedOriginally(true);
             setIsCriteriaCustom(true);
-          } else if (mounted && typeof window !== 'undefined') {
-            try {
-              const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
-              if (demoChStr) {
-                const demoChList = JSON.parse(demoChStr);
-                const found = demoChList.find((c: any) => c.id === challengeId);
-                if (found) {
-                  setTitle(found.title || '');
-                  setClassId(found.class_id || '');
-                  setObjective(found.objective || '');
-                  setInstructions(found.instructions || '');
-                  if (found.spec?.steps) setSteps(found.spec.steps);
-                  if (found.spec?.requireRepeat !== undefined) setRequireRepeat(found.spec.requireRepeat);
-                  if (found.spec?.maxLines !== undefined && found.spec?.maxLines !== null) {
-                    setMaxLines(String(found.spec.maxLines));
-                  }
-                  if (found.reference_solution) setReferenceSolution(found.reference_solution);
-                  if (found.published) setIsPublishedOriginally(true);
-                  setIsCriteriaCustom(true);
-                }
-              }
-            } catch {
-              // ignora
-            }
           }
         }
       } catch (err) {
@@ -164,7 +150,7 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
     return () => {
       mounted = false;
     };
-  }, [user?.id, challengeId, supabase]);
+  }, [user?.id, challengeId, isDemo, supabase]);
 
   // Atualiza critério de sucesso automaticamente quando os passos/restrições mudam (se não for customizado manualmente)
   useEffect(() => {
@@ -327,6 +313,9 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
     if (objective.length > 600) fieldErrors.objective = 'O objetivo deve ter no máximo 600 caracteres.';
     if (!instructions.trim()) fieldErrors.instructions = 'As instruções são obrigatórias.';
     if (instructions.length > 600) fieldErrors.instructions = 'As instruções devem ter no máximo 600 caracteres.';
+    if (publish && !classId) {
+      fieldErrors.classId = 'Selecione uma turma para publicar e disponibilizar o desafio aos alunos.';
+    }
 
     // 2. Validação do spec rítmico
     const parsedMaxLines = maxLines.trim() ? parseInt(maxLines, 10) : undefined;
@@ -414,6 +403,26 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
         published: publish,
       };
 
+      if (isDemo) {
+        try {
+          const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
+          const demoChList = demoChStr ? JSON.parse(demoChStr) : [];
+          const newId = challengeId || 'demo-ch-' + Date.now();
+          const record = { ...challengeData, id: newId, created_at: new Date().toISOString() };
+          const idx = demoChList.findIndex((item: any) => item.id === newId);
+          if (idx >= 0) demoChList[idx] = record;
+          else demoChList.unshift(record);
+          localStorage.setItem('codestar_demo_custom_challenges', JSON.stringify(demoChList));
+          setSaveFeedback({ type: 'success', text: `Desafio ${publish ? 'publicado' : 'salvo como rascunho'} com sucesso na demonstração!` });
+          setTimeout(() => router.push('/professor/desafios'), 1200);
+          return;
+        } catch {
+          setSaveFeedback({ type: 'error', text: 'Não foi possível salvar o desafio da demonstração neste navegador.' });
+          setSaving(false);
+          return;
+        }
+      }
+
       let saveError;
       if (challengeId) {
         // Update
@@ -430,36 +439,6 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
       }
 
       if (saveError) {
-        if (typeof window !== 'undefined') {
-          try {
-            const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
-            const demoChList = demoChStr ? JSON.parse(demoChStr) : [];
-            const newId = challengeId || 'demo-ch-' + Date.now();
-            const record = {
-              ...challengeData,
-              id: newId,
-              created_at: new Date().toISOString(),
-            };
-            const idx = demoChList.findIndex((c: any) => c.id === newId);
-            if (idx >= 0) {
-              demoChList[idx] = record;
-            } else {
-              demoChList.unshift(record);
-            }
-            localStorage.setItem('codestar_demo_custom_challenges', JSON.stringify(demoChList));
-            setSaveFeedback({
-              type: 'success',
-              text: `Desafio ${publish ? 'publicado' : 'salvo como rascunho'} com sucesso!`,
-            });
-            setTimeout(() => {
-              router.push('/professor/desafios');
-            }, 1200);
-            return;
-          } catch {
-            // continua para o erro
-          }
-        }
-
         setSaveFeedback({
           type: 'error',
           text: `Erro ao salvar desafio: ${saveError.message}`,
@@ -574,7 +553,7 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
 
           <div className="form-group">
             <label htmlFor="classSelect" className="form-label">
-              Turma Associada (Opcional)
+              Turma de destino
             </label>
             <select
               id="classSelect"
@@ -583,7 +562,7 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
               className="dashboard-input dashboard-select"
               data-testid="select-class"
             >
-              <option value="">Geral (Sem turma específica)</option>
+              <option value="">Sem turma (disponível apenas como rascunho)</option>
               {classesList.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -591,8 +570,9 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
               ))}
             </select>
             <span className="field-help-text">
-              Selecione uma turma para que apenas os alunos dela vejam este desafio na trilha.
+              Para publicar o desafio e exibi-lo na trilha, escolha a turma dos alunos. Rascunhos podem ficar sem turma.
             </span>
+            {errors.classId && <span className="field-error-text" role="alert">{errors.classId}</span>}
           </div>
 
           <div className="form-group">

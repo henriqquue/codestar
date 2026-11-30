@@ -30,7 +30,7 @@ export async function fetchPublishedClassChallenges(
     }
 
     // Carrega desafios demo se existirem localmente
-    if (typeof window !== 'undefined') {
+    if (demoClassIds !== undefined && typeof window !== 'undefined') {
       try {
         const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
         if (demoChStr) {
@@ -68,7 +68,8 @@ export async function fetchPublishedClassChallenges(
  */
 export async function getChallengeByIdAsync(
   id: string,
-  supabaseClient?: ReturnType<typeof createClient>
+  supabaseClient?: ReturnType<typeof createClient>,
+  allowDemoFallback = false
 ): Promise<Challenge | undefined> {
   const official = OFFICIAL_CHALLENGES.find((c) => c.id === id);
   if (official) return official;
@@ -81,6 +82,7 @@ export async function getChallengeByIdAsync(
         .from('custom_challenges')
         .select('*')
         .eq('id', rawUuid)
+        .eq('published', true)
         .single();
 
       if (!error && data) {
@@ -90,7 +92,7 @@ export async function getChallengeByIdAsync(
       // continua para o fallback
     }
 
-    if (typeof window !== 'undefined') {
+    if (allowDemoFallback && typeof window !== 'undefined') {
       try {
         const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
         if (demoChStr) {

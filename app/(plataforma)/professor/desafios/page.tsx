@@ -11,7 +11,7 @@ interface ChallengeWithClass extends CustomChallengeRow {
 }
 
 export default function ProfessorDesafiosListPage() {
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, isDemo } = useAuth();
   const supabase = useMemo(() => createClient(), []);
 
   const [challenges, setChallenges] = useState<ChallengeWithClass[]>([]);
@@ -30,6 +30,23 @@ export default function ProfessorDesafiosListPage() {
     setLoading(true);
     setErrorMessage(null);
 
+    if (isDemo) {
+      try {
+        const demoChallenges = JSON.parse(localStorage.getItem('codestar_demo_custom_challenges') || '[]') as CustomChallengeRow[];
+        const demoClasses = JSON.parse(localStorage.getItem('codestar_demo_classes') || '[]') as Array<{ id: string; name: string }>;
+        const classNames = new Map(demoClasses.map((item) => [item.id, item.name]));
+        setChallenges(demoChallenges.map((challenge) => ({
+          ...challenge,
+          className: challenge.class_id ? classNames.get(challenge.class_id) || 'Turma associada' : 'Geral (sem turma)',
+        })));
+      } catch {
+        setErrorMessage('Não foi possível carregar os desafios da demonstração.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     try {
       // 1. Busca desafios criados pelo professor
       const { data: challengesData, error: challengesError } = await supabase
@@ -39,24 +56,6 @@ export default function ProfessorDesafiosListPage() {
         .order('created_at', { ascending: false });
 
       let combinedList: CustomChallengeRow[] = challengesData ? [...challengesData] : [];
-
-      // Carrega desafios demo se existirem
-      if (typeof window !== 'undefined') {
-        try {
-          const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
-          if (demoChStr) {
-            const demoChList: CustomChallengeRow[] = JSON.parse(demoChStr);
-            const existingIds = new Set(combinedList.map((c) => c.id));
-            for (const d of demoChList) {
-              if (!existingIds.has(d.id)) {
-                combinedList.push(d);
-              }
-            }
-          }
-        } catch {
-          // ignora
-        }
-      }
 
       if (challengesError && combinedList.length === 0) {
         setErrorMessage('Não foi possível carregar os desafios. Verifique a conexão.');
@@ -73,20 +72,6 @@ export default function ProfessorDesafiosListPage() {
       // 2. Busca nomes das turmas relacionadas
       const classIds = Array.from(new Set(combinedList.map((c) => c.class_id).filter(Boolean)));
       let classMap: Record<string, string> = {};
-
-      if (typeof window !== 'undefined') {
-        try {
-          const demoClassesStr = localStorage.getItem('codestar_demo_classes');
-          if (demoClassesStr) {
-            const demoClasses = JSON.parse(demoClassesStr);
-            for (const dc of demoClasses) {
-              classMap[dc.id] = dc.name;
-            }
-          }
-        } catch {
-          // ignora
-        }
-      }
 
       if (classIds.length > 0) {
         try {
@@ -116,7 +101,7 @@ export default function ProfessorDesafiosListPage() {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, supabase]);
+  }, [user?.id, isDemo, supabase]);
 
   useEffect(() => {
     if (!authLoading && user?.id && isTeacher) {
@@ -130,7 +115,7 @@ export default function ProfessorDesafiosListPage() {
     const newStatus = !ch.published;
 
     try {
-      if (typeof window !== 'undefined') {
+      if (isDemo && typeof window !== 'undefined') {
         try {
           const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
           if (demoChStr) {
@@ -144,6 +129,15 @@ export default function ProfessorDesafiosListPage() {
         } catch {
           // ignora
         }
+      }
+
+      if (isDemo) {
+        setChallenges((prev) => prev.map((item) => (item.id === ch.id ? { ...item, published: newStatus } : item)));
+        setActionMessage({
+          type: 'success',
+          text: `Desafio "${ch.title}" ${newStatus ? 'publicado para os alunos da demonstração' : 'convertido em rascunho'}.`,
+        });
+        return;
       }
 
       const { error } = await supabase
@@ -178,7 +172,7 @@ export default function ProfessorDesafiosListPage() {
     setDeleting(true);
 
     try {
-      if (typeof window !== 'undefined') {
+      if (isDemo && typeof window !== 'undefined') {
         try {
           const demoChStr = localStorage.getItem('codestar_demo_custom_challenges');
           if (demoChStr) {
@@ -189,6 +183,12 @@ export default function ProfessorDesafiosListPage() {
         } catch {
           // ignora
         }
+      }
+
+      if (isDemo) {
+        setChallenges((prev) => prev.filter((c) => c.id !== challengeToDelete.id));
+        setActionMessage({ type: 'success', text: `Desafio "${challengeToDelete.title}" excluído com sucesso.` });
+        return;
       }
 
       const { error } = await supabase
@@ -231,12 +231,13 @@ export default function ProfessorDesafiosListPage() {
   return (
     <div className="dashboard-container professor-challenges-page" data-testid="professor-challenges-page">
       <header className="dashboard-header">
-        <div>
+        <div className="teacher-page-heading">
           <div className="page-breadcrumb">
             <Link href="/dashboard" className="breadcrumb-link">
               ← Dashboard
             </Link>
           </div>
+          <span className="teacher-page-eyebrow">CONTEÚDO PEDAGÓGICO</span>
           <h1 className="dashboard-title">Gerenciar Desafios</h1>
           <p className="dashboard-subtitle">
             Crie novos exercícios rítmicos, associe às suas turmas e acompanhe as publicações.
@@ -274,7 +275,15 @@ export default function ProfessorDesafiosListPage() {
       {/* Lista de Desafios */}
       <section className="dashboard-card section-card" aria-label="Tabela de desafios">
         <div className="section-header-row">
-          <h2 className="section-card-title">Desafios Cadastrados ({challenges.length})</h2>
+          <div className="teacher-section-heading compact">
+            <span className="teacher-section-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 6h13M8 12h13M8 18h13" />
+                <path d="M3 6h.01M3 12h.01M3 18h.01" />
+              </svg>
+            </span>
+            <h2 className="section-card-title">Desafios cadastrados <span className="teacher-count-chip">{challenges.length}</span></h2>
+          </div>
           <button
             type="button"
             onClick={loadChallenges}
@@ -287,12 +296,21 @@ export default function ProfessorDesafiosListPage() {
         </div>
 
         {challenges.length === 0 ? (
-          <div className="empty-state-box" data-testid="empty-challenges">
-            <p className="empty-state-text">
-              Você ainda não criou nenhum desafio. Clique em &quot;+ Novo Desafio&quot; para começar!
-            </p>
-            <Link href="/professor/desafios/novo" className="dashboard-primary-btn">
-              Criar Primeiro Desafio
+          <div className="teacher-empty-state" data-testid="empty-challenges">
+            <span className="teacher-empty-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 21h14" />
+                <path d="M4 5h4m8 0h4" />
+              </svg>
+            </span>
+            <div className="teacher-empty-copy">
+              <h3>Seu primeiro desafio começa aqui</h3>
+              <p>Defina um ritmo, escreva as instruções e publique para uma das suas turmas.</p>
+            </div>
+            <Link href="/professor/desafios/novo" className="dashboard-primary-btn teacher-empty-action">
+              + Criar desafio
             </Link>
           </div>
         ) : (

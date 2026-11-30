@@ -12,7 +12,7 @@ import { fetchPublishedClassChallenges } from '@/src/lib/challengesService';
 import { Challenge } from '@/src/challenge/challenge';
 
 export default function DashboardPage() {
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, isDemo } = useAuth();
   const { completed, attempts, loading: progressLoading } = useProgress();
   const supabase = useMemo(() => createClient(), []);
 
@@ -60,7 +60,7 @@ export default function DashboardPage() {
       return;
     }
 
-    if (user.id.startsWith('00000000-')) {
+    if (isDemo || user.id.startsWith('00000000-')) {
       // Modo Demo Aluno: carrega dados locais instantaneamente sem esperar rede
       if (typeof window !== 'undefined') {
         try {
@@ -74,8 +74,8 @@ export default function DashboardPage() {
       }
       let demoClassIds: string[] = [];
       try {
-        const localStudentStr = localStorage.getItem('codestar_demo_student_classes');
-        if (localStudentStr) {
+          const localStudentStr = isDemo ? localStorage.getItem('codestar_demo_student_classes') : null;
+          if (isDemo && localStudentStr) {
           demoClassIds = (JSON.parse(localStudentStr) as Array<{ id: string }>).map((item) => item.id);
         }
       } catch {
@@ -105,7 +105,7 @@ export default function DashboardPage() {
             }
           }
           // Mescla turmas demo salvas localmente
-          if (typeof window !== 'undefined') {
+          if (isDemo && typeof window !== 'undefined') {
             try {
               const localStudentStr = localStorage.getItem('codestar_demo_student_classes');
               if (localStudentStr) {
@@ -121,7 +121,7 @@ export default function DashboardPage() {
           }
           setUserClasses(parsedClasses);
         } else if (mounted) {
-          if (typeof window !== 'undefined') {
+          if (isDemo && typeof window !== 'undefined') {
             try {
               const localStudentStr = localStorage.getItem('codestar_demo_student_classes');
               if (localStudentStr) {
@@ -151,7 +151,7 @@ export default function DashboardPage() {
         }
         // 3. Busca desafios das turmas para somar ao progresso e XP
         try {
-          const customChallenges = await fetchPublishedClassChallenges(supabase);
+          const customChallenges = await fetchPublishedClassChallenges(supabase, undefined);
           if (mounted) {
             setClassChallenges(customChallenges);
           }
@@ -169,7 +169,7 @@ export default function DashboardPage() {
     return () => {
       mounted = false;
     };
-  }, [user?.id, isTeacher, supabase]);
+  }, [user?.id, isTeacher, isDemo, supabase]);
 
   // Busca métricas do professor (trata tabelas vazias com segurança)
   useEffect(() => {
@@ -797,8 +797,8 @@ export default function DashboardPage() {
               <p className="unlock-info">
                 Você provou sua técnica de programação rítmica!
               </p>
-              <Link href="/desafio/kick-duas-batidas" className="dashboard-primary-btn">
-                Abrir Estúdio →
+              <Link href="/criar-musica" className="dashboard-primary-btn">
+                Abrir estúdio de música →
               </Link>
             </div>
           )}

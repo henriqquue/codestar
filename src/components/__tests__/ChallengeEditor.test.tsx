@@ -4,6 +4,7 @@ import { ChallengeEditor } from '../ChallengeEditor';
 
 // Mock useRouter
 const mockPush = jest.fn();
+let mockIsDemo = false;
 jest.mock('next/navigation', () => ({
   useRouter: () => ({
     push: mockPush,
@@ -66,12 +67,16 @@ jest.mock('../../lib/auth/AuthContext', () => ({
     user: { id: 'teacher-1' },
     profile: { id: 'teacher-1', role: 'teacher', name: 'Prof. Carlos' },
     loading: false,
+    isDemo: mockIsDemo,
   }),
 }));
 
 describe('ChallengeEditor Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    localStorage.clear();
+    mockIsDemo = false;
+    mockInsert.mockReset().mockResolvedValue({ error: null });
   });
 
   it('renderiza os campos básicos do editor', async () => {
@@ -89,6 +94,37 @@ describe('ChallengeEditor Component', () => {
     expect(screen.getByTestId('btn-test-solution')).toBeInTheDocument();
     expect(screen.getByTestId('btn-save-draft')).toBeInTheDocument();
     expect(screen.getByTestId('btn-save-publish')).toBeInTheDocument();
+  });
+
+  it('mostra erro de persistência em conta real em vez de salvar uma cópia local como se tivesse publicado', async () => {
+    mockInsert.mockResolvedValueOnce({ error: { message: 'permissão negada' } });
+    render(<ChallengeEditor />);
+
+    await waitFor(() => expect(screen.getByTestId('challenge-editor')).toBeInTheDocument());
+    fireEvent.change(screen.getByTestId('input-title'), { target: { value: 'Desafio da turma' } });
+    fireEvent.change(screen.getByTestId('textarea-objective'), { target: { value: 'Executar o padrão proposto.' } });
+    fireEvent.change(screen.getByTestId('textarea-instructions'), { target: { value: 'Monte o ritmo no editor.' } });
+    fireEvent.click(screen.getByTestId('btn-save-draft'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/permissão negada/i);
+    expect(localStorage.getItem('codestar_demo_custom_challenges')).toBeNull();
+  });
+
+  it('salva desafios no armazenamento local somente no modo demonstração', async () => {
+    mockIsDemo = true;
+    render(<ChallengeEditor />);
+
+    await waitFor(() => expect(screen.getByTestId('challenge-editor')).toBeInTheDocument());
+    fireEvent.change(screen.getByTestId('input-title'), { target: { value: 'Desafio da demonstração' } });
+    fireEvent.change(screen.getByTestId('textarea-objective'), { target: { value: 'Executar o padrão proposto.' } });
+    fireEvent.change(screen.getByTestId('textarea-instructions'), { target: { value: 'Monte o ritmo no editor.' } });
+    fireEvent.click(screen.getByTestId('btn-save-draft'));
+
+    expect(await screen.findByText(/salvo como rascunho com sucesso na demonstração/i)).toBeInTheDocument();
+    const saved = JSON.parse(localStorage.getItem('codestar_demo_custom_challenges') || '[]');
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ title: 'Desafio da demonstração', published: false });
+    expect(mockInsert).not.toHaveBeenCalled();
   });
 
   it('permite adicionar e remover passos na grade rítmica', async () => {
@@ -161,6 +197,19 @@ describe('ChallengeEditor Component', () => {
     });
 
     // Supabase insert NÃO deve ter sido chamado com published=true
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it('exige turma de destino para que um desafio publicado possa chegar aos alunos', async () => {
+    render(<ChallengeEditor />);
+
+    await waitFor(() => expect(screen.getByTestId('challenge-editor')).toBeInTheDocument());
+    fireEvent.change(screen.getByTestId('input-title'), { target: { value: 'Desafio publicado' } });
+    fireEvent.change(screen.getByTestId('textarea-objective'), { target: { value: 'Executar o padrão proposto.' } });
+    fireEvent.change(screen.getByTestId('textarea-instructions'), { target: { value: 'Monte o ritmo no editor.' } });
+    fireEvent.click(screen.getByTestId('btn-save-publish'));
+
+    expect(await screen.findByText(/selecione uma turma para publicar/i)).toBeInTheDocument();
     expect(mockInsert).not.toHaveBeenCalled();
   });
 

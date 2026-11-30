@@ -121,7 +121,7 @@ CREATE POLICY "Desafios customizados visíveis para membros da turma ou criador"
   TO authenticated
   USING (
     teacher_id = auth.uid() OR
-    (class_id IS NOT NULL AND EXISTS (
+    (published = true AND class_id IS NOT NULL AND EXISTS (
       SELECT 1 FROM public.class_members
       WHERE class_id = public.custom_challenges.class_id AND student_id = auth.uid()
     ))

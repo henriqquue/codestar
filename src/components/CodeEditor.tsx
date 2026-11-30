@@ -8,9 +8,73 @@ interface CodeEditorProps {
   disabled?: boolean;
 }
 
+const TOKEN_CLASSES: Record<string, string> = {
+  INSTRUMENT: 'tok-cmd-instrument',
+  PLAY: 'tok-cmd-play',
+  WAIT: 'tok-cmd-wait',
+  REPEAT: 'tok-cmd-repeat',
+  END: 'tok-cmd-repeat',
+  kick: 'tok-inst-kick',
+  snare: 'tok-inst-snare',
+  hihat: 'tok-inst-hihat',
+};
+
+function renderHighlightedLine(line: string, lineIdx: number): React.ReactNode {
+  if (line === '') {
+    return '\n';
+  }
+
+  // Separa comentário (# ou //) se existir na linha
+  const hashIdx = line.indexOf('#');
+  const slashIdx = line.indexOf('//');
+  let commentStart = -1;
+  if (hashIdx !== -1 && slashIdx !== -1) {
+    commentStart = Math.min(hashIdx, slashIdx);
+  } else {
+    commentStart = Math.max(hashIdx, slashIdx);
+  }
+
+  const codePart = commentStart >= 0 ? line.slice(0, commentStart) : line;
+  const commentPart = commentStart >= 0 ? line.slice(commentStart) : '';
+
+  const parts = codePart.split(/(\s+)/);
+
+  return (
+    <React.Fragment key={lineIdx}>
+      {parts.map((part, idx) => {
+        if (!part || /^\s+$/.test(part)) {
+          return part;
+        }
+        const exactClass = TOKEN_CLASSES[part] ?? TOKEN_CLASSES[part.toUpperCase()] ?? TOKEN_CLASSES[part.toLowerCase()];
+        if (exactClass) {
+          return (
+            <span key={idx} className={exactClass}>
+              {part}
+            </span>
+          );
+        }
+        if (/^\d+$/.test(part)) {
+          return (
+            <span key={idx} className="tok-number">
+              {part}
+            </span>
+          );
+        }
+        return (
+          <span key={idx} className="tok-default">
+            {part}
+          </span>
+        );
+      })}
+      {commentPart && <span className="tok-comment">{commentPart}</span>}
+      {'\n'}
+    </React.Fragment>
+  );
+}
+
 /**
- * Editor de Código DSL com numeração de linhas sincronizada com a rolagem
- * e destaque visual de erros por linha.
+ * Editor de Código DSL com numeração de linhas sincronizada com a rolagem,
+ * realce de sintaxe por cores e destaque visual de erros por linha.
  */
 export const CodeEditor: React.FC<CodeEditorProps> = ({
   value,
@@ -20,6 +84,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const lineNumbersRef = useRef<HTMLDivElement>(null);
+  const highlightRef = useRef<HTMLPreElement>(null);
   const textareaId = useId();
 
   // Conjunto com os números das linhas com erro para busca O(1)
@@ -30,10 +95,15 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   const lineCount = Math.max(7, lines.length);
   const lineNumbers = Array.from({ length: lineCount }, (_, i) => i + 1);
 
-  // Sincroniza a rolagem vertical do painel de linhas com o textarea
+  // Sincroniza a rolagem vertical e horizontal entre textarea, números e realce
   const handleScroll = () => {
-    if (lineNumbersRef.current && textareaRef.current) {
+    if (!textareaRef.current) return;
+    if (lineNumbersRef.current) {
       lineNumbersRef.current.scrollTop = textareaRef.current.scrollTop;
+    }
+    if (highlightRef.current) {
+      highlightRef.current.scrollTop = textareaRef.current.scrollTop;
+      highlightRef.current.scrollLeft = textareaRef.current.scrollLeft;
     }
   };
 
@@ -93,21 +163,31 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
           })}
         </div>
 
-        {/* Textarea de edição monoespaçada */}
-        <textarea
-          id={textareaId}
-          ref={textareaRef}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onScroll={handleScroll}
-          onKeyDown={handleKeyDown}
-          disabled={disabled}
-          placeholder="Exemplo:&#10;INSTRUMENT kick&#10;PLAY&#10;WAIT&#10;PLAY"
-          className="editor-textarea"
-          spellCheck={false}
-          autoCapitalize="none"
-          autoCorrect="off"
-        />
+        {/* Container com camada de realce + textarea transparente por cima */}
+        <div className="editor-code-container">
+          <pre
+            ref={highlightRef}
+            className="editor-highlight-layer"
+            aria-hidden="true"
+          >
+            {value ? lines.map((line, i) => renderHighlightedLine(line, i)) : null}
+          </pre>
+
+          <textarea
+            id={textareaId}
+            ref={textareaRef}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onScroll={handleScroll}
+            onKeyDown={handleKeyDown}
+            disabled={disabled}
+            placeholder="Exemplo:&#10;INSTRUMENT kick&#10;PLAY&#10;WAIT&#10;PLAY"
+            className="editor-textarea"
+            spellCheck={false}
+            autoCapitalize="none"
+            autoCorrect="off"
+          />
+        </div>
       </div>
     </div>
   );

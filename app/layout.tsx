@@ -6,6 +6,10 @@ import { ThemeToggle } from '@/src/components/ThemeToggle';
 export const metadata: Metadata = {
   title: 'CodeStar — Programação Rítmica',
   description: 'Aprenda programação criando ritmos musicais com DSL e Web Audio API',
+  icons: {
+    icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
+    shortcut: '/favicon.svg',
+  },
 };
 
 const themeInitScript = `

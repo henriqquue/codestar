@@ -10,6 +10,7 @@ import { computeTrailState } from '@/src/progress/types';
 import { ChallengeSidebarNav } from '@/src/components/ChallengeSidebarNav';
 import { getChallengeByIdAsync, fetchPublishedClassChallenges } from '@/src/lib/challengesService';
 import Link from 'next/link';
+import { useAuth } from '@/src/lib/auth/AuthContext';
 
 // Import dinâmico do ChallengeWorkspace sem SSR para isolar a Web Audio API
 const ChallengeWorkspace = dynamic(
@@ -25,6 +26,7 @@ interface ChallengePageProps {
 export default function ChallengePage({ params }: ChallengePageProps) {
   const router = useRouter();
   const { completed, markCompleted, recordAttempt } = useProgress();
+  const { isDemo } = useAuth();
 
   // Next.js 16 App Router params é Promise
   const resolvedParams = React.use(params);
@@ -41,9 +43,18 @@ export default function ChallengePage({ params }: ChallengePageProps) {
     async function loadChallengeData() {
       setLoading(true);
       try {
+        let demoClassIds: string[] | undefined;
+        if (isDemo && typeof window !== 'undefined') {
+          try {
+            const memberships = JSON.parse(localStorage.getItem('codestar_demo_student_classes') || '[]') as Array<{ id: string }>;
+            demoClassIds = memberships.map((item) => item.id);
+          } catch {
+            demoClassIds = [];
+          }
+        }
         const [ch, classList] = await Promise.all([
-          getChallengeByIdAsync(challengeId),
-          fetchPublishedClassChallenges(),
+          getChallengeByIdAsync(challengeId, undefined, isDemo),
+          fetchPublishedClassChallenges(undefined, demoClassIds),
         ]);
 
         if (mounted) {
@@ -63,7 +74,7 @@ export default function ChallengePage({ params }: ChallengePageProps) {
     return () => {
       mounted = false;
     };
-  }, [challengeId]);
+  }, [challengeId, isDemo]);
 
   // Calcula estado dos nós da trilha inteira (oficiais + turma)
   const trailStates = computeTrailState(allChallenges, completed);

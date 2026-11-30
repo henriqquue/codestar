@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/src/lib/auth/AuthContext';
+import { CodeStarLogo } from '@/src/components/CodeStarLogo';
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
@@ -86,7 +87,7 @@ export const Sidebar: React.FC = () => {
       <aside className={`global-sidebar ${isOpen ? 'is-open' : ''}`} aria-label="Menu Principal">
         <div className="sidebar-brand">
           <Link href="/trilha" className="brand-logo-link">
-            <span className="brand-logo-badge">♪</span>
+            <CodeStarLogo className="brand-logo-badge" />
             <span className="brand-logo-text">CODESTAR</span>
           </Link>
           <span className="brand-tagline">Programação Rítmica</span>
@@ -109,6 +110,25 @@ export const Sidebar: React.FC = () => {
                 </li>
               );
             })}
+
+            {!isTeacher && (
+              <li>
+                <Link
+                  href="/criar-musica"
+                  className={`sidebar-nav-link ${pathname === '/criar-musica' ? 'is-active' : ''}`}
+                  aria-current={pathname === '/criar-musica' ? 'page' : undefined}
+                >
+                  <span className="sidebar-link-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M9 18V5l12-2v13" />
+                      <circle cx="6" cy="18" r="3" />
+                      <circle cx="18" cy="16" r="3" />
+                    </svg>
+                  </span>
+                  <span className="sidebar-link-text">Estúdio de Música</span>
+                </Link>
+              </li>
+            )}
 
             {/* Links Exclusivos do Professor: Turmas e Desafios */}
             {isTeacher && (
@@ -195,7 +215,7 @@ export const Sidebar: React.FC = () => {
           </div>
 
           {isDemo && loginAsDemo && (
-            <div style={{ marginTop: '8px', padding: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', textAlign: 'center' }}>
+            <div className="sidebar-demo-switch">
               <button
                 type="button"
                 onClick={() => {
@@ -203,19 +223,13 @@ export const Sidebar: React.FC = () => {
                   loginAsDemo(targetRole);
                   window.location.href = '/dashboard';
                 }}
-                style={{
-                  background: 'transparent',
-                  border: '1px solid rgba(255,255,255,0.2)',
-                  color: '#93c5fd',
-                  fontSize: '0.72rem',
-                  padding: '4px 6px',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  width: '100%',
-                }}
+                className="sidebar-demo-switch-btn"
                 title="Trocar papel de demonstração"
               >
-                ⇄ Ir para visão do {profile?.role === 'teacher' ? 'Aluno' : 'Professor'}
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16" />
+                </svg>
+                <span>Ir para visão do {profile?.role === 'teacher' ? 'Aluno' : 'Professor'}</span>
               </button>
             </div>
           )}

@@ -225,12 +225,13 @@ export default function ProfessorTurmasPage() {
   return (
     <div className="dashboard-container professor-classes-page" data-testid="professor-classes-page">
       <header className="dashboard-header">
-        <div>
+        <div className="teacher-page-heading">
           <div className="page-breadcrumb">
             <Link href="/dashboard" className="breadcrumb-link">
               ← Dashboard
             </Link>
           </div>
+          <span className="teacher-page-eyebrow">GESTÃO DE TURMAS</span>
           <h1 className="dashboard-title">Minhas Turmas</h1>
           <p className="dashboard-subtitle">
             Crie turmas para agrupar alunos e distribuir desafios rítmicos exclusivos.
@@ -243,7 +244,19 @@ export default function ProfessorTurmasPage() {
 
       {/* Formulário de Criação de Turma */}
       <section className="dashboard-card section-card create-class-card" aria-label="Criar nova turma">
-        <h2 className="section-card-title">Criar Nova Turma</h2>
+        <div className="teacher-section-heading">
+          <span className="teacher-section-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M19 8v6m3-3h-6" />
+            </svg>
+          </span>
+          <div>
+            <h2 className="section-card-title">Criar nova turma</h2>
+            <p className="teacher-section-description">Organize seus alunos e compartilhe um código de acesso.</p>
+          </div>
+        </div>
         <form onSubmit={handleCreateClass} className="create-class-form">
           <div className="create-class-row">
             <div className="form-group flex-1">
@@ -288,7 +301,15 @@ export default function ProfessorTurmasPage() {
       {/* Lista de Turmas Existentes */}
       <section className="dashboard-card section-card" aria-label="Lista de turmas">
         <div className="section-header-row">
-          <h2 className="section-card-title">Turmas Ativas ({classes.length})</h2>
+          <div className="teacher-section-heading compact">
+            <span className="teacher-section-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M8 9h8M8 13h5" />
+              </svg>
+            </span>
+            <h2 className="section-card-title">Turmas ativas <span className="teacher-count-chip">{classes.length}</span></h2>
+          </div>
           <button
             type="button"
             onClick={loadClasses}
@@ -307,10 +328,19 @@ export default function ProfessorTurmasPage() {
         )}
 
         {classes.length === 0 ? (
-          <div className="empty-state-box" data-testid="empty-classes">
-            <p className="empty-state-text">
-              Você ainda não tem turmas cadastradas. Use o formulário acima para criar a primeira!
-            </p>
+          <div className="teacher-empty-state" data-testid="empty-classes">
+            <span className="teacher-empty-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M19 8v6m3-3h-6" />
+              </svg>
+            </span>
+            <div className="teacher-empty-copy">
+              <h3>Nenhuma turma por enquanto</h3>
+              <p>Crie uma turma para receber alunos e distribuir atividades personalizadas.</p>
+            </div>
+            <a href="#classNameInput" className="dashboard-secondary-btn teacher-empty-action">Criar primeira turma</a>
           </div>
         ) : (
           <div className="classes-grid" data-testid="classes-grid">
@@ -327,7 +357,7 @@ export default function ProfessorTurmasPage() {
 
                 <div className="class-code-box">
                   <span className="class-code-label">Código da Turma:</span>
-                  <div className="class-code-action-row" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <div className="class-code-action-row">
                     <code className="class-code-text" data-testid={`code-${item.id}`}>
                       {item.code}
                     </code>
@@ -343,12 +373,8 @@ export default function ProfessorTurmasPage() {
                     <button
                       type="button"
                       onClick={() => copyClassLink(item.code)}
-                      className={`copy-code-btn ${copiedLink === item.code ? 'is-copied' : ''}`}
                       data-testid={`btn-copy-link-${item.id}`}
-                      style={{
-                        background: copiedLink === item.code ? '#10b981' : '#3b82f6',
-                        color: '#ffffff',
-                      }}
+                      className={`copy-code-btn copy-link-btn ${copiedLink === item.code ? 'is-copied' : ''}`}
                       aria-label={`Copiar link da turma ${item.name}`}
                     >
                       {copiedLink === item.code ? '✓ Link Copiado!' : 'Copiar Link'}

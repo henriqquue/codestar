@@ -117,7 +117,11 @@ export default function OnboardingPage() {
           <div className="role-selection-grid">
             <button
               type="button"
-              onClick={() => setSelectedRole('student')}
+              onClick={() => {
+                setSelectedRole('student');
+                setErrorMessage(null);
+              }}
+              aria-pressed={selectedRole === 'student'}
               className={`role-card ${selectedRole === 'student' ? 'is-selected' : ''}`}
             >
               <h3 className="role-card-title">Sou Aluno</h3>
@@ -131,7 +135,11 @@ export default function OnboardingPage() {
 
             <button
               type="button"
-              onClick={() => setSelectedRole('teacher')}
+              onClick={() => {
+                setSelectedRole('teacher');
+                setErrorMessage(null);
+              }}
+              aria-pressed={selectedRole === 'teacher'}
               className={`role-card ${selectedRole === 'teacher' ? 'is-selected' : ''}`}
             >
               <h3 className="role-card-title">Sou Professor</h3>
