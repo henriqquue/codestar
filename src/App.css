@@ -5414,6 +5414,32 @@
 .auth-title { line-height: 1.05; }
 .auth-subtitle { line-height: 1.45; }
 
+/* Contraste da trilha do aluno no tema claro */
+:root[data-theme="light"] .trail-root .trail-node-link.is-disabled { opacity: 1; }
+:root[data-theme="light"] .trail-root .trail-node-card.state-locked .trail-node-circle {
+  background-color: #eaf2ff;
+  border-color: #bfdbfe;
+  color: #64748b;
+}
+:root[data-theme="light"] .trail-root .node-locked-hint { color: #64748b; }
+:root[data-theme="light"] .trail-root .no-class-invite-box {
+  background: linear-gradient(115deg, #eff6ff 0%, #ffffff 78%);
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.08);
+}
+:root[data-theme="light"] .trail-root .invite-title { color: #0f172a; }
+:root[data-theme="light"] .trail-root .invite-desc { color: #475569; }
+:root[data-theme="light"] .trail-root .invite-action-btn {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.2);
+}
+:root[data-theme="light"] .trail-root .invite-action-btn:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
 @media (max-width: 900px) {
   .global-sidebar {
     position: fixed;
