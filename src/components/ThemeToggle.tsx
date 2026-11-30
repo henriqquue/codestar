@@ -19,7 +19,7 @@ function readInitialTheme(): ThemeMode {
   return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
 
-export const ThemeToggle: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
+export const ThemeToggle: React.FC<{ compact?: boolean }> = () => {
   const [theme, setTheme] = useState<ThemeMode>('dark');
 
   useEffect(() => {
@@ -51,13 +51,16 @@ export const ThemeToggle: React.FC<{ compact?: boolean }> = ({ compact = false }
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={isLight}
       onClick={toggleTheme}
-      className={`theme-toggle-btn ${compact ? 'is-compact' : ''}`}
+      className={`theme-switch ${isLight ? 'is-light' : 'is-dark'}`}
       aria-label={isLight ? 'Ativar tema escuro' : 'Ativar tema claro'}
       title={isLight ? 'Mudar para tema escuro' : 'Mudar para tema claro'}
     >
-      <span aria-hidden="true">{isLight ? '🌙' : '☀️'}</span>
-      {!compact && <span>{isLight ? 'Tema escuro' : 'Tema claro'}</span>}
+      <span className="theme-switch-icon" aria-hidden="true">🌙</span>
+      <span className="theme-switch-icon" aria-hidden="true">☀️</span>
+      <span className="theme-switch-thumb" aria-hidden="true" />
     </button>
   );
 };
