@@ -4480,22 +4480,13 @@
 }
 
 /* ==========================================================================
-   SELETOR DE TEMA (SWITCH DE ÍCONES)
+   SELETOR DE TEMA (SWITCH DE ÍCONES FLUTUANTE NO CANTO INFERIOR DIREITO)
    ========================================================================== */
-.sidebar-theme-row {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 0.65rem;
-}
-
-.auth-theme-bar {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 0.5rem;
-}
-
 .theme-switch {
-  position: relative;
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 60;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -4504,13 +4495,15 @@
   padding: 0 6px;
   border-radius: 9999px;
   border: 1px solid var(--border-color);
-  background-color: var(--bg-input);
+  background-color: var(--bg-card);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .theme-switch:hover {
   border-color: var(--accent-blue);
+  transform: translateY(-1px);
 }
 
 .theme-switch:focus-visible {
@@ -4739,4 +4732,40 @@
 :root[data-theme="light"] .auth-google-btn:hover,
 :root[data-theme="light"] .dashboard-secondary-btn:hover {
   background-color: #e2e8f0;
+}
+
+:root[data-theme="light"] .continue-card {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-left: 4px solid var(--accent-blue);
+}
+
+:root[data-theme="light"] .continue-title {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .continue-objective {
+  color: #334155;
+}
+
+:root[data-theme="light"] .class-card-item {
+  background-color: #f8fafc;
+}
+
+:root[data-theme="light"] .class-code-box {
+  background-color: #f1f5f9;
+  border: 1px dashed #94a3b8;
+}
+
+:root[data-theme="light"] .class-code-text {
+  color: #b45309;
+}
+
+:root[data-theme="light"] .copy-code-btn {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+:root[data-theme="light"] .student-count-badge {
+  color: #1d4ed8;
 }

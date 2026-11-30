@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import '@/src/App.css';
+import { ThemeToggle } from '@/src/components/ThemeToggle';
 
 export const metadata: Metadata = {
   title: 'CodeStar — Programação Rítmica',
@@ -30,7 +31,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <ThemeToggle />
+      </body>
     </html>
   );
 }

@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/src/lib/supabase/client';
-import { ThemeToggle } from '@/src/components/ThemeToggle';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -123,9 +122,6 @@ export default function LoginPage() {
   return (
     <div className="auth-page-container">
       <div className="auth-card">
-        <div className="auth-theme-bar">
-          <ThemeToggle compact />
-        </div>
         {/* Cabeçalho da Identidade Visual do CodeStar */}
         <div className="auth-brand-header">
           <div className="auth-logo-badge">♪</div>

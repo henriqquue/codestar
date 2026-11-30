@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/src/lib/auth/AuthContext';
-import { ThemeToggle } from './ThemeToggle';
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
@@ -153,9 +152,6 @@ export const Sidebar: React.FC = () => {
 
         {/* Rodapé de Usuário / Sair */}
         <div className="sidebar-footer">
-          <div className="sidebar-theme-row">
-            <ThemeToggle />
-          </div>
           <div className="sidebar-user-card">
             <div className="sidebar-user-left">
               {profile?.avatar_url ? (

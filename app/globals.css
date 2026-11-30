@@ -18,6 +18,7 @@ button {
   --text-muted: #94a3b8;
   --text-dim: #64748b;
 
+  --accent: #3b82f6;
   --accent-blue: #3b82f6;
   --accent-blue-hover: #2563eb;
   --accent-blue-glow: rgba(59, 130, 246, 0.4);
@@ -50,6 +51,7 @@ button {
   --text-muted: #475569;
   --text-dim: #64748b;
 
+  --accent: #2563eb;
   --accent-blue: #2563eb;
   --accent-blue-hover: #1d4ed8;
   --accent-blue-glow: rgba(37, 99, 235, 0.22);
