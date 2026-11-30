@@ -4478,3 +4478,232 @@
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   SELETOR DE TEMA (ESCURO / CLARO)
+   ========================================================================== */
+.sidebar-theme-row {
+  margin-bottom: 0.65rem;
+}
+
+.auth-theme-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.theme-toggle-btn.is-compact {
+  width: auto;
+  padding: 0.4rem 0.65rem;
+  border-radius: 9999px;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--accent-blue);
+  background-color: var(--bg-card-hover);
+}
+
+.theme-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* Ajustes específicos para o Tema Claro (:root[data-theme="light"]) */
+:root[data-theme="light"] body,
+:root[data-theme="light"] .platform-layout-container {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+}
+
+:root[data-theme="light"] .global-sidebar,
+:root[data-theme="light"] .challenge-card,
+:root[data-theme="light"] .editor-card,
+:root[data-theme="light"] .visualizer-card,
+:root[data-theme="light"] .challenge-nav-drawer,
+:root[data-theme="light"] .dashboard-card,
+:root[data-theme="light"] .trail-node-card,
+:root[data-theme="light"] .auth-card,
+:root[data-theme="light"] .teacher-card,
+:root[data-theme="light"] .class-card,
+:root[data-theme="light"] .step-grid-cell {
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme="light"] .sidebar-nav-link {
+  color: var(--text-muted);
+}
+
+:root[data-theme="light"] .sidebar-nav-link:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .sidebar-nav-link.is-active {
+  background-color: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .sidebar-user-card {
+  background-color: #f8fafc;
+  border-color: var(--border-color);
+}
+
+:root[data-theme="light"] .code-editor-textarea,
+:root[data-theme="light"] .code-editor-gutter,
+:root[data-theme="light"] .auth-input,
+:root[data-theme="light"] .join-class-input,
+:root[data-theme="light"] .teacher-input,
+:root[data-theme="light"] .teacher-select,
+:root[data-theme="light"] .teacher-textarea {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border-color: var(--border-color);
+}
+
+:root[data-theme="light"] .code-editor-gutter {
+  background-color: #e2e8f0;
+  color: #475569;
+}
+
+:root[data-theme="light"] .command-pill,
+:root[data-theme="light"] .challenge-target-pattern,
+:root[data-theme="light"] .visualizer-step-count,
+:root[data-theme="light"] .state-indicator-badge {
+  background-color: #e2e8f0;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+:root[data-theme="light"] .visualizer-phase-badge.phase-student {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+:root[data-theme="light"] .visualizer-phase-badge.phase-expected {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+:root[data-theme="light"] .btn-clear {
+  background: #f8fafc;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+:root[data-theme="light"] .btn-clear:not(:disabled):hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .btn-expected {
+  background: rgba(245, 158, 11, 0.14);
+  color: #92400e;
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+:root[data-theme="light"] .btn-expected:not(:disabled):hover {
+  background: rgba(245, 158, 11, 0.25);
+  color: #78350f;
+}
+
+:root[data-theme="light"] .step-circle.empty,
+:root[data-theme="light"] .step-circle.step-wait {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+  color: #475569;
+}
+
+:root[data-theme="light"] .challenge-back-link {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+:root[data-theme="light"] .challenge-back-link:hover {
+  background-color: rgba(37, 99, 235, 0.08);
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .challenge-status-badge .badge-active {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+}
+
+:root[data-theme="light"] .challenge-status-badge .badge-done {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+:root[data-theme="light"] .feedback-card {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .feedback-title {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .feedback-message {
+  color: #334155;
+}
+
+:root[data-theme="light"] .drawer-current-card,
+:root[data-theme="light"] .drawer-item-link,
+:root[data-theme="light"] .quick-nav-btn {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+:root[data-theme="light"] .ranking-table th,
+:root[data-theme="light"] .ranking-table td {
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .ranking-row-user {
+  background-color: rgba(37, 99, 235, 0.08);
+}
+
+:root[data-theme="light"] .auth-page-container {
+  background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
+}
+
+:root[data-theme="light"] .auth-divider::before,
+:root[data-theme="light"] .auth-divider::after {
+  background-color: #cbd5e1;
+}
+
+:root[data-theme="light"] .auth-google-btn,
+:root[data-theme="light"] .dashboard-secondary-btn {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+:root[data-theme="light"] .auth-google-btn:hover,
+:root[data-theme="light"] .dashboard-secondary-btn:hover {
+  background-color: #e2e8f0;
+}

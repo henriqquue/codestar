@@ -7,13 +7,29 @@ export const metadata: Metadata = {
   description: 'Aprenda programação criando ritmos musicais com DSL e Web Audio API',
 };
 
+const themeInitScript = `
+(function() {
+  try {
+    var t = localStorage.getItem('codestar_theme');
+    if (t === 'light' || t === 'dark') {
+      document.documentElement.setAttribute('data-theme', t);
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );
