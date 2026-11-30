@@ -4769,3 +4769,19 @@
 :root[data-theme="light"] .student-count-badge {
   color: #1d4ed8;
 }
+
+:root[data-theme="light"] .pattern-label-preview-box {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+:root[data-theme="light"] .preview-code {
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .dashboard-input,
+:root[data-theme="light"] .dashboard-code-area {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
