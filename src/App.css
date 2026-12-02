@@ -5440,6 +5440,108 @@
   border-color: #1d4ed8;
 }
 
+/* Tabela de desafios do professor no tema claro */
+.professor-challenges-page .challenges-table-wrapper {
+  background: var(--bg-card);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.professor-challenges-page .challenges-table { min-width: 740px; }
+.professor-challenges-page .challenges-table th { white-space: nowrap; }
+.professor-challenges-page .challenges-table tbody tr { transition: background-color 0.15s ease; }
+.professor-challenges-page .challenge-col-title { min-width: 130px; }
+.professor-challenges-page .challenge-col-class { min-width: 135px; }
+.professor-challenges-page .challenge-col-actions { min-width: 205px; }
+.professor-challenges-page .actions-button-group { flex-wrap: nowrap; gap: 0.45rem; }
+.professor-challenges-page .action-btn-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  white-space: nowrap;
+}
+.professor-challenges-page .action-btn-small:focus-visible,
+.professor-challenges-page .refresh-btn:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+:root[data-theme="light"] .professor-challenges-page .challenges-table-wrapper {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.06);
+}
+:root[data-theme="light"] .professor-challenges-page .challenges-table th {
+  background: #f1f5f9;
+  border-bottom-color: #cbd5e1;
+  color: #475569;
+}
+:root[data-theme="light"] .professor-challenges-page .challenges-table td {
+  border-bottom-color: #e2e8f0;
+  color: #334155;
+}
+:root[data-theme="light"] .professor-challenges-page .challenges-table tbody tr:hover { background: #f8fbff; }
+:root[data-theme="light"] .professor-challenges-page .challenge-col-title strong { color: #0f172a; }
+:root[data-theme="light"] .professor-challenges-page .challenge-sub-info { color: #64748b; }
+:root[data-theme="light"] .professor-challenges-page .class-tag {
+  background: #eff6ff;
+  color: #1e40af;
+}
+:root[data-theme="light"] .professor-challenges-page .pattern-inline-code {
+  background: #eaf2ff;
+  color: #1d4ed8;
+}
+:root[data-theme="light"] .professor-challenges-page .status-published {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+:root[data-theme="light"] .professor-challenges-page .status-draft {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+:root[data-theme="light"] .professor-challenges-page .edit-btn {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+:root[data-theme="light"] .professor-challenges-page .edit-btn:hover { background: #dbeafe; }
+:root[data-theme="light"] .professor-challenges-page .publish-btn {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+:root[data-theme="light"] .professor-challenges-page .publish-btn:hover { background: #d1fae5; }
+:root[data-theme="light"] .professor-challenges-page .unpublish-btn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+:root[data-theme="light"] .professor-challenges-page .unpublish-btn:hover { background: #fef3c7; }
+:root[data-theme="light"] .professor-challenges-page .delete-btn {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+:root[data-theme="light"] .professor-challenges-page .delete-btn:hover { background: #fee2e2; }
+:root[data-theme="light"] .professor-challenges-page .refresh-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+:root[data-theme="light"] .professor-challenges-page .refresh-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+@media (max-width: 760px) {
+  .professor-challenges-page .challenges-table-wrapper { border-radius: 0.65rem; }
+  .professor-challenges-page .challenges-table th,
+  .professor-challenges-page .challenges-table td { padding: 0.7rem 0.75rem; }
+}
+
 @media (max-width: 900px) {
   .global-sidebar {
     position: fixed;
