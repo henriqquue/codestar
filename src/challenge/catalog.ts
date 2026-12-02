@@ -10,7 +10,7 @@ export const CHALLENGE_INTERMEDIATE: Challenge = {
   level: 'intermediate',
   order: 2,
   xp: 20,
-  objective: 'Reproduza o padrão bumbo – pausa – caixa – pausa duas vezes, usando REPEAT.',
+  objective: 'Reproduza o padrão kick – pausa – snare – pausa duas vezes, usando REPEAT.',
   instructions:
     'Em vez de escrever tudo duas vezes, use REPEAT 2 para repetir um bloco. Dentro do bloco: toque o kick, faça uma pausa com WAIT, troque para o snare com INSTRUMENT snare, toque e faça outra pausa. Encerre o bloco com END.',
   allowedCommands: ['INSTRUMENT', 'PLAY', 'WAIT', 'REPEAT', 'END'],
@@ -35,7 +35,7 @@ export const CHALLENGE_ADVANCED: Challenge = {
   objective:
     'Reproduza um compasso de groove com três instrumentos e repita-o 3 vezes, usando o menor código possível.',
   instructions:
-    'Cada compasso tem 6 passos: bumbo, chimbal, chimbal, caixa, chimbal e uma pausa. Repita o compasso 3 vezes. Lembre-se de trocar de instrumento com INSTRUMENT sempre que necessário e use REPEAT para não escrever o compasso três vezes.',
+    'Cada compasso tem 6 passos: kick, hihat, hihat, snare, hihat e uma pausa. Repita o compasso 3 vezes. Lembre-se de trocar de instrumento com INSTRUMENT sempre que necessário e use REPEAT para não escrever o compasso três vezes.',
   allowedCommands: ['INSTRUMENT', 'PLAY', 'WAIT', 'REPEAT', 'END'],
   successCriteria:
     'Gerar o ritmo K H H S H – repetido 3 vezes (18 passos), usando REPEAT e com no máximo 14 linhas de código.',

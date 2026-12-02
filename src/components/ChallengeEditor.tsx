@@ -541,7 +541,7 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
             <input
               id="challengeTitle"
               type="text"
-              placeholder="Ex: Ritmo Sincopado com Caixa"
+              placeholder="Ex: Ritmo sincopado com snare"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={80}
@@ -582,7 +582,7 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
             <textarea
               id="challengeObjective"
               rows={3}
-              placeholder="Ex: Reproduza a levada alternando bumbo e caixa duas vezes..."
+              placeholder="Ex: Reproduza a levada alternando kick e snare duas vezes..."
               value={objective}
               onChange={(e) => setObjective(e.target.value)}
               maxLength={600}
@@ -681,9 +681,9 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
                     aria-label={`Instrumento do passo ${idx + 1}`}
                     data-testid={`step-select-${idx}`}
                   >
-                    <option value="kick">Bumbo (K)</option>
-                    <option value="snare">Caixa (S)</option>
-                    <option value="hihat">Chimbal (H)</option>
+                    <option value="kick">Kick (K)</option>
+                    <option value="snare">Snare (S)</option>
+                    <option value="hihat">Hihat (H)</option>
                     <option value="pause">Pausa (—)</option>
                   </select>
 
@@ -722,13 +722,13 @@ export function ChallengeEditor({ challengeId }: ChallengeEditorProps) {
               className="dashboard-secondary-btn"
               data-testid="btn-add-step"
             >
-              + Bumbo ({steps.length}/32)
+              + Kick ({steps.length}/32)
             </button>
             <button type="button" onClick={() => handleAddStep('snare')} disabled={steps.length >= 32} className="dashboard-secondary-btn">
-              + Caixa
+              + Snare
             </button>
             <button type="button" onClick={() => handleAddStep('hihat')} disabled={steps.length >= 32} className="dashboard-secondary-btn">
-              + Chimbal
+              + Hihat
             </button>
             <button type="button" onClick={() => handleAddStep(null)} disabled={steps.length >= 32} className="dashboard-secondary-btn">
               + Pausa

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { OFFICIAL_CHALLENGES } from '@/src/challenge/catalog';
 import { Challenge } from '@/src/challenge/challenge';
 import { useProgress } from '@/src/progress/ProgressContext';
-import { computeTrailState } from '@/src/progress/types';
+import { computeChallengeStates } from '@/src/progress/types';
 import { ChallengeSidebarNav } from '@/src/components/ChallengeSidebarNav';
 import { getChallengeByIdAsync, fetchPublishedClassChallenges } from '@/src/lib/challengesService';
 import Link from 'next/link';
@@ -77,7 +77,7 @@ export default function ChallengePage({ params }: ChallengePageProps) {
   }, [challengeId, isDemo]);
 
   // Calcula estado dos nós da trilha inteira (oficiais + turma)
-  const trailStates = computeTrailState(allChallenges, completed);
+  const trailStates = computeChallengeStates(allChallenges, completed);
   const currentState = currentChallenge ? trailStates[currentChallenge.id] : undefined;
 
   if (loading) {

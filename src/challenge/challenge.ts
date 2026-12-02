@@ -34,13 +34,13 @@ export interface CheckChallengeContext {
 
 export const MVP_CHALLENGE: Challenge = {
   id: 'kick-duas-batidas',
-  title: 'Duas batidas de bumbo',
+  title: 'Duas batidas de kick',
   objective: 'Crie uma sequência com o instrumento kick que produza duas batidas em posições distintas.',
   instructions:
-    'Selecione o instrumento bumbo com INSTRUMENT kick, toque a primeira batida com PLAY, use WAIT para dar uma pausa no ritmo e toque a segunda com PLAY. Vamos lá!',
+    'Selecione kick com INSTRUMENT kick, toque a primeira batida com PLAY, use WAIT para dar uma pausa no ritmo e toque a segunda com PLAY.',
   allowedCommands: ['INSTRUMENT', 'PLAY', 'WAIT', 'REPEAT', 'END'],
   successCriteria:
-    'Produzir exatamente 2 batidas de bumbo (kick) em tempos diferentes, sem nenhum outro instrumento.',
+    'Produzir exatamente 2 batidas de kick em tempos diferentes, sem nenhum outro instrumento.',
   referenceSolution: 'INSTRUMENT kick\nPLAY\nWAIT\nPLAY',
   level: 'basic',
   order: 1,
@@ -130,7 +130,7 @@ export function checkChallenge(
     if (playEvents.length === 0) {
       return {
         success: false,
-        message: 'Nenhuma batida foi executada. Use o comando PLAY para tocar o bumbo (kick).',
+        message: 'Nenhuma batida foi executada. Use o comando PLAY para tocar o kick.',
       };
     }
 

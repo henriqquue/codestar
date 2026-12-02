@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { OFFICIAL_CHALLENGES } from '@/src/challenge/catalog';
 import { Challenge } from '@/src/challenge/challenge';
 import { useProgress } from '@/src/progress/ProgressContext';
-import { computeTrailState } from '@/src/progress/types';
+import { computeChallengeStates } from '@/src/progress/types';
 import { Trail, TrailNode } from '@/src/components/Trail';
 import { fetchPublishedClassChallenges } from '@/src/lib/challengesService';
 import { createClient } from '@/src/lib/supabase/client';
@@ -82,9 +82,8 @@ export default function TrilhaPage() {
     return [...OFFICIAL_CHALLENGES, ...classChallenges];
   }, [classChallenges]);
 
-  // Regra de desbloqueio sequencial da trilha inteira:
-  // Libera nós por ordem de criação, e os customizados só após concluir os oficiais
-  const trailStates = computeTrailState(allChallenges, completed);
+  // A trilha oficial é sequencial; cada desafio personalizado fica disponível imediatamente.
+  const trailStates = computeChallengeStates(allChallenges, completed);
 
   const trailNodes: TrailNode[] = allChallenges.map((ch) => ({
     id: ch.id,

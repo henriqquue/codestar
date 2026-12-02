@@ -42,12 +42,12 @@ export function buildClassInviteLink(origin: string, code: string): string {
 }
 
 /**
- * Converte um passo de Instrument | null para rótulo legível em português.
+ * Converte um passo de Instrument | null para rótulo legível.
  */
 export function stepToLabel(step: Instrument | null): string {
-  if (step === 'kick') return 'Bumbo (K)';
-  if (step === 'snare') return 'Caixa (S)';
-  if (step === 'hihat') return 'Chimbal (H)';
+  if (step === 'kick') return 'Kick (K)';
+  if (step === 'snare') return 'Snare (S)';
+  if (step === 'hihat') return 'Hihat (H)';
   return 'Pausa (—)';
 }
 

@@ -7,7 +7,7 @@ describe('Componente Trail', () => {
     {
       id: 'ch-1',
       order: 1,
-      title: 'Duas batidas de bumbo',
+      title: 'Duas batidas de kick',
       level: 'basic',
       xp: 10,
       state: 'completed',
@@ -35,7 +35,7 @@ describe('Componente Trail', () => {
     render(<Trail nodes={mockNodes} />);
 
     // Conferir títulos
-    expect(screen.getByText('Duas batidas de bumbo')).toBeInTheDocument();
+    expect(screen.getByText('Duas batidas de kick')).toBeInTheDocument();
     expect(screen.getByText('Batida em laço')).toBeInTheDocument();
     expect(screen.getByText('Groove completo')).toBeInTheDocument();
 
@@ -50,7 +50,7 @@ describe('Componente Trail', () => {
     render(<Trail nodes={mockNodes} />);
 
     // Nós concluídos e atuais são links normais com href para /desafio/[id]
-    const completedLink = screen.getByRole('link', { name: /duas batidas de bumbo/i });
+    const completedLink = screen.getByRole('link', { name: /duas batidas de kick/i });
     expect(completedLink).toHaveAttribute('href', '/desafio/ch-1');
 
     const currentLink = screen.getByRole('link', { name: /batida em laço/i });

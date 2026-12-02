@@ -16,10 +16,10 @@ A plataforma suporta dois papéis de usuário (**Aluno** e **Professor**), integ
 
 A trilha básica do CodeStar é composta por 3 desafios oficiais sequenciais:
 
-1. **Duas batidas de bumbo (`kick-duas-batidas`) — Nível Básico (+10 XP):**
-   * *Objetivo:* Produzir exatamente 2 batidas de bumbo (`kick`) em tempos diferentes, utilizando `INSTRUMENT kick`, `PLAY` e `WAIT`.
+1. **Duas batidas de kick (`kick-duas-batidas`) — Nível Básico (+10 XP):**
+   * *Objetivo:* Produzir exatamente 2 batidas de kick em tempos diferentes, utilizando `INSTRUMENT kick`, `PLAY` e `WAIT`.
 2. **Batida em laço (`laco-kick-snare`) — Nível Intermediário (+20 XP):**
-   * *Objetivo:* Reproduzir o padrão bumbo – pausa – caixa – pausa duas vezes (8 passos rítmicos), com obrigatoriedade do comando `REPEAT` e no máximo 10 linhas de código.
+   * *Objetivo:* Reproduzir o padrão kick – pausa – snare – pausa duas vezes (8 passos rítmicos), com obrigatoriedade do comando `REPEAT` e no máximo 10 linhas de código.
 3. **Groove completo (`groove-completo`) — Nível Avançado (+30 XP):**
    * *Objetivo:* Compor um compasso com três instrumentos (`kick`, `hihat`, `snare`) repetido 3 vezes (18 passos rítmicos) utilizando `REPEAT` e no máximo 14 linhas de código.
 

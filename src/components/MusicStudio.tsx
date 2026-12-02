@@ -17,11 +17,11 @@ const PRESETS = [
     code: 'INSTRUMENT kick\nPLAY\nWAIT\nPLAY',
   },
   {
-    label: 'Repetição com caixa',
+    label: 'Repetição com snare',
     code: 'REPEAT 2\nINSTRUMENT kick\nPLAY\nWAIT\nINSTRUMENT snare\nPLAY\nWAIT\nEND',
   },
   {
-    label: 'Groove com chimbal',
+    label: 'Groove com hihat',
     code: 'INSTRUMENT kick\nPLAY\nINSTRUMENT hihat\nPLAY\nPLAY\nINSTRUMENT snare\nPLAY\nINSTRUMENT hihat\nPLAY\nWAIT',
   },
 ];

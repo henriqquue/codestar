@@ -44,3 +44,20 @@ export function computeTrailState<T extends ChallengeSummary>(
 
   return result;
 }
+
+/** Desafios publicados por professores são independentes da sequência oficial. */
+export function computeChallengeStates<T extends ChallengeSummary>(
+  challenges: T[],
+  completedIds: string[]
+): Record<string, TrailNodeState> {
+  const officialChallenges = challenges.filter((challenge) => !challenge.id.startsWith('custom:'));
+  const customChallenges = challenges.filter((challenge) => challenge.id.startsWith('custom:'));
+  const states = computeTrailState(officialChallenges, completedIds);
+  const completed = new Set(completedIds);
+
+  for (const challenge of customChallenges) {
+    states[challenge.id] = completed.has(challenge.id) ? 'completed' : 'current';
+  }
+
+  return states;
+}

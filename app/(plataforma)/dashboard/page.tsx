@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/src/lib/auth/AuthContext';
 import { useProgress } from '@/src/progress/ProgressContext';
 import { OFFICIAL_CHALLENGES } from '@/src/challenge/catalog';
-import { computeTrailState } from '@/src/progress/types';
+import { computeChallengeStates } from '@/src/progress/types';
 import { computeXp, levelFromXp, buildRanking, RankingRow } from '@/src/lib/dashboard/stats';
 import { createClient } from '@/src/lib/supabase/client';
 import { fetchPublishedClassChallenges } from '@/src/lib/challengesService';
@@ -457,7 +457,7 @@ export default function DashboardPage() {
   }
 
   // Estado da trilha e próximo desafio
-  const trailState = computeTrailState(allActiveChallenges, completed);
+  const trailState = computeChallengeStates(allActiveChallenges, completed);
   const nextChallenge = allActiveChallenges.find((c) => trailState[c.id] === 'current');
   const allCompleted = completedCount === totalChallenges && totalChallenges > 0;
 

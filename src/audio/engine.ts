@@ -33,7 +33,7 @@ export interface AudioEngineHandlers {
 }
 
 /**
- * Síntese do Bumbo (Kick):
+ * Síntese do Kick:
  * Oscilador senoidal com queda rápida de frequência de ~150 Hz para ~40 Hz em ~0,12 s
  * e envelope de ganho exponencial descendente.
  */
@@ -64,7 +64,7 @@ export function synthesizeKick(
 }
 
 /**
- * Síntese da Caixa (Snare):
+ * Síntese do Snare:
  * Combinação de ruído branco filtrado com passa-alta (~1000 Hz) para a esteira
  * + oscilador triangular curto (~180 Hz) para o corpo e ressonância do tambor.
  */
@@ -122,7 +122,7 @@ export function synthesizeSnare(
 }
 
 /**
- * Síntese do Chimbal (Hi-hat):
+ * Síntese do Hihat:
  * Ruído branco com filtro passa-alta acentuado (~7000 Hz) e envelope percussivo ultracurto (~0,05 s).
  */
 export function synthesizeHihat(

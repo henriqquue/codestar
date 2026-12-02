@@ -12,7 +12,7 @@ interface ChallengeSelectorProps {
  */
 const ChallengeIcon: React.FC<{ level: Challenge['level'] }> = ({ level }) => {
   if (level === 'basic') {
-    // Ícone de Bumbo (Kick) com ondas sonoras
+    // Ícone do Kick com ondas sonoras
     return (
       <svg
         className="challenge-icon-svg text-emerald-400"
